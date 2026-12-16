@@ -1,31 +1,66 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-export const LazyImage = ({ src, alt, className, imgClassName = "" }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+const SHIMMER_FRAMES = [
+  "rgba(255,255,255,0.05)",
+  "rgba(255,255,255,0.12)",
+  "rgba(255,255,255,0.05)",
+];
+
+export const LazyImage = ({ src, alt, className = "", imgClassName = "" }) => {
+  const reduceMotion = useReducedMotion();
+  const [outcome, setOutcome] = useState({ src: null, status: "loading" });
+
+  const status = !src ? "error" : outcome.src === src ? outcome.status : "loading";
+  const isLoaded = status === "loaded";
+  const hasFailed = status === "error";
 
   return (
-    <div className={`relative overflow-hidden w-full rounded-2xl bg-white/5 ${!isLoaded ? "min-h-[200px] md:min-h-[300px]" : ""} ${className}`}>
-      {/* Skeleton / Placeholder */}
-      {!isLoaded && (
+    <div
+      className={`relative w-full overflow-hidden bg-white/5 ${
+        isLoaded ? "" : "min-h-[200px] md:min-h-[300px]"
+      } ${className}`}
+    >
+      {status === "loading" && (
         <motion.div
-          className="absolute inset-0"
-          animate={{ backgroundColor: ["rgba(255,255,255,0.05)", "rgba(255,255,255,0.15)", "rgba(255,255,255,0.05)"] }}
+          className="absolute inset-0 flex-center"
+          style={{ backgroundColor: SHIMMER_FRAMES[0] }}
+          animate={reduceMotion ? undefined : { backgroundColor: SHIMMER_FRAMES }}
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden="true"
         >
-          {/* Subtle loading indicator */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 border-2 border-[#9A70F5] border-t-transparent rounded-full animate-spin"></div>
+          {reduceMotion ? (
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/40">
+              Loading
+            </span>
+          ) : (
+            <div className="size-8 animate-spin rounded-full border-2 border-bright-purple border-t-transparent" />
+          )}
         </motion.div>
       )}
 
-      {/* Actual Image */}
-      <img
-        src={src}
-        alt={alt}
-        className={`w-full h-auto block transition-opacity duration-700 ${isLoaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
-        onLoad={() => setIsLoaded(true)}
-        loading="lazy"
-      />
+      {hasFailed ? (
+        <div
+          role="img"
+          aria-label={alt ? `${alt} (image unavailable)` : "Image unavailable"}
+          className="absolute inset-0 flex-center flex-col gap-2 border border-dashed border-white/15 p-4 text-center"
+        >
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-bright-purple/80">
+            Signal Lost // Image Unavailable
+          </span>
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onLoad={() => setOutcome({ src, status: "loaded" })}
+          onError={() => setOutcome({ src, status: "error" })}
+          className={`block h-auto w-full transition-opacity duration-500 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          } ${imgClassName}`}
+        />
+      )}
     </div>
   );
 };

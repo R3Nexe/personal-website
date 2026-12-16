@@ -190,9 +190,9 @@ export const VideoBackground = () => {
               scale: scaleValue,
               opacity: opacityValue,
             }}
-            initial={{scale:0}}
-            animate={{scale: ready ? 1 : 0}}
-            transition={{duration:1.2}}
+            initial={{ scale: 0.96, opacity: 0 }}
+            animate={{ scale: ready ? 1 : 0.96, opacity: ready ? 1 : 0 }}
+            transition={{ duration: 1.0, ease: [0.23, 1, 0.32, 1] }}
             autoPlay={!prefersReducedMotion}
             loop={!prefersReducedMotion}
             muted

@@ -6,6 +6,25 @@ const HeroBlueprintOverlay = () => (
     className="fixed inset-0 z-5 pointer-events-none overflow-hidden hidden lg:block"
     aria-hidden="true"
   >
+    <svg
+      className="hidden lg:block absolute inset-0 h-full w-full pointer-events-none"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      aria-hidden="true"
+    >
+      <g stroke="rgba(154,112,245,0.08)" strokeWidth="1">
+        <path d="M 160 40 A 620 620 0 0 0 160 860" />
+        <path d="M 1280 40 A 620 620 0 0 1 1280 860" />
+        <path d="M 120 120 A 760 760 0 0 0 120 780" strokeDasharray="2 10" />
+        <path d="M 1320 120 A 760 760 0 0 1 1320 780" strokeDasharray="2 10" />
+        <line x1="45" y1="450" x2="65" y2="450" />
+        <line x1="1375" y1="450" x2="1395" y2="450" />
+        <line x1="160" y1="32" x2="160" y2="48" />
+        <line x1="1280" y1="852" x2="1280" y2="868" />
+      </g>
+    </svg>
+
     {/* Vertical guide line, left margin */}
     <div className="absolute left-[80px] top-0 bottom-0 w-[1px] bg-bright-purple/10">
       <span className="absolute top-[120px] -left-1 w-2 h-[1px] bg-bright-purple/40" />

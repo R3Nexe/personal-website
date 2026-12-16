@@ -1,6 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-// Error logging utility for Card component
 const logCardError = (context, error, additionalInfo = {}) => {
   const timestamp = new Date().toISOString();
   const errorInfo = {
@@ -8,11 +7,74 @@ const logCardError = (context, error, additionalInfo = {}) => {
     context,
     error: error.message || error,
     stack: error.stack,
-    ...additionalInfo
+    ...additionalInfo,
   };
 
   console.error(`🃏 CARD ERROR [${context}]:`, errorInfo);
 };
+
+const LINK_PROP_CHECKS = [
+  { prop: "gitLink", context: "INVALID_GIT_LINK", impact: "GitHub link may not work" },
+  { prop: "liveLink", context: "INVALID_LIVE_LINK", impact: "Live demo link may not work" },
+  { prop: "websiteLink", context: "INVALID_WEBSITE_LINK", impact: "Website link may not work" },
+];
+
+const validateCardProps = (props) => {
+  const { title, desc, variant } = props;
+
+  if (!title) {
+    logCardError("MISSING_TITLE", new Error("Card component missing required title prop"), {
+      severity: "HIGH",
+      impact: "Card will not display properly",
+      props: { ...props, variant },
+      solution: "Provide a title prop to the Card component",
+    });
+  }
+
+  if (!desc) {
+    logCardError("MISSING_DESCRIPTION", new Error("Card component missing required desc prop"), {
+      severity: "MEDIUM",
+      impact: "Card description will be empty",
+      props: { ...props, variant },
+      solution: "Provide a desc prop to the Card component",
+    });
+  }
+
+  LINK_PROP_CHECKS.forEach(({ prop, context, impact }) => {
+    const value = props[prop];
+    if (value && typeof value !== "string") {
+      logCardError(context, new Error(`${prop} prop is not a string`), {
+        severity: "MEDIUM",
+        impact,
+        [`${prop}Value`]: value,
+        [`${prop}Type`]: typeof value,
+        solution: `${prop} should be a valid URL string`,
+      });
+    }
+  });
+};
+
+const SURFACE =
+  "group relative block border border-white/10 bg-black/60 p-6 backdrop-blur-xl transition-[border-color,transform] duration-200 ease-out";
+const HOVER_LIFT = "hover:border-bright-purple/50 motion-safe:hover:-translate-y-0.5";
+
+function Surface({ as: Component = "div", title, desc, tag, hoverClass = "", children, ...rest }) {
+  return (
+    <Component
+      className={`${SURFACE} ${hoverClass}`}
+      {...rest}
+    >
+      <span className="card-target card-target--tl" />
+      <span className="card-target card-target--br" />
+      {tag && <span className="card-tag">{tag}</span>}
+      <h2 className="relative mb-4 text-xl font-semibold text-bright-purple transition-colors duration-200 ease-out group-hover:text-white">
+        {title}
+      </h2>
+      <p className="relative mb-6 text-sm leading-relaxed text-white/90">{desc}</p>
+      {children}
+    </Component>
+  );
+}
 
 export default function Card({
   title,
@@ -21,195 +83,71 @@ export default function Card({
   liveLink,
   websiteLink,
   tag,
-  variant = "default"
+  variant = "default",
 }) {
-  // Validate required props
-  if (!title) {
-    logCardError('MISSING_TITLE', new Error('Card component missing required title prop'), {
-      severity: 'HIGH',
-      impact: 'Card will not display properly',
-      props: { title, desc, gitLink, liveLink, websiteLink, variant },
-      solution: 'Provide a title prop to the Card component'
-    });
-  }
+  const reduceMotion = useReducedMotion();
+  validateCardProps({ title, desc, gitLink, liveLink, websiteLink, variant });
 
-  if (!desc) {
-    logCardError('MISSING_DESCRIPTION', new Error('Card component missing required desc prop'), {
-      severity: 'MEDIUM',
-      impact: 'Card description will be empty',
-      props: { title, desc, gitLink, liveLink, websiteLink, variant },
-      solution: 'Provide a desc prop to the Card component'
-    });
-  }
+  const entrance = {
+    initial: reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 },
+    whileInView: reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 },
+    viewport: { once: true },
+    transition: { duration: 0.4, ease: [0.23, 1, 0.32, 1] },
+  };
 
-  // Validate URLs if provided
-  if (gitLink && typeof gitLink !== 'string') {
-    logCardError('INVALID_GIT_LINK', new Error('gitLink prop is not a string'), {
-      severity: 'MEDIUM',
-      impact: 'GitHub link may not work',
-      gitLinkValue: gitLink,
-      gitLinkType: typeof gitLink,
-      solution: 'gitLink should be a valid URL string'
-    });
-  }
-
-  if (liveLink && typeof liveLink !== 'string') {
-    logCardError('INVALID_LIVE_LINK', new Error('liveLink prop is not a string'), {
-      severity: 'MEDIUM',
-      impact: 'Live demo link may not work',
-      liveLinkValue: liveLink,
-      liveLinkType: typeof liveLink,
-      solution: 'liveLink should be a valid URL string'
-    });
-  }
-
-  if (websiteLink && typeof websiteLink !== 'string') {
-    logCardError('INVALID_WEBSITE_LINK', new Error('websiteLink prop is not a string'), {
-      severity: 'MEDIUM',
-      impact: 'Website link may not work',
-      websiteLinkValue: websiteLink,
-      websiteLinkType: typeof websiteLink,
-      solution: 'websiteLink should be a valid URL string'
-    });
-  }
-  // For Projects variant - render with buttons
   if (variant === "project") {
     return (
-      <motion.div
-        className="relative group"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{
-          opacity: { duration: 0.7, ease: "easeInOut" },
-          y: { duration: 0.6, ease: "easeOut", delay: 0.4 }
-        }}
-      >
-        <motion.div
-          whileHover={{
-            scale: 1.02,
-            y: -5,
-            boxShadow: "0 20px 40px rgba(154, 112, 245, 0.15)"
-          }}
-          whileTap={{ scale: 0.98 }}
-          className="relative p-6 rounded-2xl border border-[#454545]/50 backdrop-blur-xl bg-gradient-to-br from-[#9A70F5]/20 to-transparent rounded-bl-2xl group-hover:bg-gradient-to-br group-hover:from-[#1a1a1a]/90 group-hover:via-[#2a2a2a]/70 group-hover:to-[#1a1a1a]/90"
-        >
-          {/* Subtle glow effect */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#9A70F5]/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          {/* Target-lock corners */}
-          <span className="card-target card-target--tl" />
-          <span className="card-target card-target--br" />
-          {tag && <span className="card-tag">{tag}</span>}
-
-          {/* Project title with enhanced styling */}
-          <h2 className="relative font-semibold text-bright-purple text-xl mb-4 group-hover:text-white transition-colors duration-300">
-            {title}
-          </h2>
-
-          {/* Description with better typography */}
-          <p className="relative text-white/90 text-sm leading-relaxed mb-6 group-hover:text-white transition-colors duration-300">
-            {desc}
-          </p>
-
-          {/* Enhanced button container */}
-          <div className="relative flex flex-row gap-3 mt-4">
+      <motion.div className="relative" {...entrance}>
+        <Surface title={title} desc={desc} tag={tag} hoverClass={HOVER_LIFT}>
+          <div className="relative mt-4 flex flex-row gap-3">
             {gitLink && (
-              <motion.a
+              <a
                 href={gitLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-bracket btn-bracket--ghost cursor-target z-2 flex-1 justify-center"
-                whileTap={{ scale: 0.98 }}
               >
                 <span className="btn-bracket-corner" />
                 Github
-              </motion.a>
+              </a>
             )}
             {liveLink && (
-              <motion.a
+              <a
                 href={liveLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-bracket btn-bracket--primary cursor-target z-2 flex-1 justify-center"
-                whileTap={{ scale: 0.98 }}
               >
                 <span className="btn-bracket-corner" />
                 Live Demo
-              </motion.a>
+              </a>
             )}
           </div>
-
-
-        </motion.div>
+        </Surface>
       </motion.div>
     );
   }
 
-  // For Uses variant - render as clickable card
   if (variant === "use") {
     return (
-      <motion.a
-        href={websiteLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block group"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{
-          opacity: { duration: 0.7, ease: "easeInOut" },
-          y: { duration: 0.6, ease: "easeOut", delay: 0.4 }
-        }}
-        whileHover={{
-          scale: 1.02,
-          y: -5,
-          boxShadow: "0 20px 40px rgba(154, 112, 245, 0.15)"
-        }}
-        whileTap={{ scale: 0.98 }}
-      >
-        <div className="relative p-6 rounded-2xl border border-[#454545]/50 backdrop-blur-xl bg-gradient-to-br from-[#9A70F5]/20 to-transparent rounded-bl-2xl group-hover:bg-gradient-to-br group-hover:from-[#1a1a1a]/90 group-hover:via-[#2a2a2a]/70 group-hover:to-[#1a1a1a]/90">
-          {/* Glow Overlay */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#9A70F5]/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          {/* Target-lock corners */}
-          <span className="card-target card-target--tl" />
-          <span className="card-target card-target--br" />
-          {tag && <span className="card-tag">{tag}</span>}
-
-          {/* Title */}
-          <h2 className="relative font-semibold text-bright-purple text-xl mb-4 group-hover:text-white transition-colors duration-300">
-            {title}
-          </h2>
-
-          {/* Description */}
-          <p className="relative text-white/90 text-sm leading-relaxed mb-6 group-hover:text-white transition-colors duration-300">
-            {desc}
-          </p>
-
-
-
-        </div>
-      </motion.a>
+      <motion.div className="relative" {...entrance}>
+        <Surface
+          as="a"
+          href={websiteLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={title}
+          desc={desc}
+          tag={tag}
+          hoverClass={`${HOVER_LIFT} active:scale-[0.97]`}
+        />
+      </motion.div>
     );
   }
 
-  // Default variant (fallback)
   return (
-    <motion.div
-      className="relative group p-6 rounded-2xl border border-[#454545]/50 backdrop-blur-xl bg-gradient-to-br from-[#1a1a1a]/80 via-[#2a2a2a]/60 to-[#1a1a1a]/80"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        opacity: { duration: 0.7, ease: "easeInOut" },
-        y: { duration: 0.6, ease: "easeOut", delay: 0.4 }
-      }}
-    >
-      {/* Target-lock corners */}
-      <span className="card-target card-target--tl" />
-      <span className="card-target card-target--br" />
-      {tag && <span className="card-tag">{tag}</span>}
-      <h2 className="font-semibold text-bright-purple text-xl mb-4">{title}</h2>
-      <p className="text-white/90 text-sm leading-relaxed">{desc}</p>
+    <motion.div className="relative" {...entrance}>
+      <Surface title={title} desc={desc} tag={tag} />
     </motion.div>
   );
 }

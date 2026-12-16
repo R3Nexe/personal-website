@@ -1,113 +1,193 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { Maximize2 } from "lucide-react";
 import { getPublicUrl } from "../lib/imageFetch";
 import { LazyImage } from "../components/LazyImage";
+import GalleryLightbox from "../components/GalleryLightbox";
+import CategoryFilter from "../components/CategoryFilter";
 import PageHeader from "../components/PageHeader";
 import { fetchGallery } from "../lib/dataService";
 
-const categories = ["Show all", "Photos", "Sketches", "3D Renders"];
-
-// Approximate, varied heights for the loading skeleton so the masonry grid
-// keeps a realistic footprint (width + height) while data is in flight,
-// instead of rendering empty and popping in once Supabase resolves.
+const ALL_CATEGORY = "Show all";
+const PREFERRED_CATEGORIES = ["Photos", "Sketches", "3D Renders"];
 const SKELETON_HEIGHTS = [260, 340, 220, 300, 380, 240, 320, 280];
+const FINE_POINTER_HOVER = "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100";
+
+const isDirectUrl = (path) => /^(https?:\/\/|\/)/.test(path);
+
+const resolveGalleryUrl = (img) => (img && isDirectUrl(img) ? img : getPublicUrl(img));
+
+const categoriesOf = (item) => (Array.isArray(item.categories) ? item.categories : []);
+
+const orderCategories = (items) => {
+  const present = new Set(items.flatMap(categoriesOf));
+  const preferred = PREFERRED_CATEGORIES.filter((category) => present.has(category));
+  const extras = [...present].filter((category) => !PREFERRED_CATEGORIES.includes(category));
+  return [ALL_CATEGORY, ...preferred, ...extras];
+};
 
 export default function Gallery() {
-  const [activeCategory, setActiveCategory] = useState("Show all");
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [galleryItems, setGalleryItems] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     fetchGallery()
       .then((items) => {
-        const itemsWithUrls = items.map((item) => ({
-          ...item,
-          publicUrl: getPublicUrl(item.img),
-        }));
-        setGalleryItems(itemsWithUrls);
-        console.log("✅ Gallery items loaded from Supabase:", itemsWithUrls.length);
+        if (cancelled) return;
+        setGalleryItems(items.map((item) => ({ ...item, publicUrl: resolveGalleryUrl(item.img) })));
+        setStatus("ready");
       })
-      .catch((err) => console.error("Failed to load gallery:", err.message))
-      .finally(() => setIsLoading(false));
-  }, []);
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("🖼️ GALLERY ERROR [FETCH_GALLERY]:", {
+          timestamp: new Date().toISOString(),
+          context: "FETCH_GALLERY",
+          error: error.message,
+          severity: "HIGH",
+          impact: "Gallery cannot display frames",
+          solution: "Check Supabase connection and the gallery table",
+        });
+        setErrorMessage(error.message);
+        setStatus("error");
+      });
 
-  // Filter from galleryItems (not raw galleryData)
-  const filteredTools =
-    activeCategory === "Show all"
-      ? galleryItems
-      : galleryItems.filter((t) => t.categories.includes(activeCategory));
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  const retry = () => {
+    setStatus("loading");
+    setReloadToken((token) => token + 1);
+  };
+
+  const categories = useMemo(() => orderCategories(galleryItems), [galleryItems]);
+
+  const counts = useMemo(() => {
+    const result = { [ALL_CATEGORY]: galleryItems.length };
+    for (const item of galleryItems) {
+      for (const category of categoriesOf(item)) {
+        result[category] = (result[category] || 0) + 1;
+      }
+    }
+    return result;
+  }, [galleryItems]);
+
+  const filteredItems = useMemo(
+    () =>
+      activeCategory === ALL_CATEGORY
+        ? galleryItems
+        : galleryItems.filter((item) => categoriesOf(item).includes(activeCategory)),
+    [galleryItems, activeCategory],
+  );
+
+  const selectCategory = (category) => {
+    setLightboxIndex(null);
+    setActiveCategory(category);
+  };
 
   return (
-    <section className="flex flex-col z-10 top-0 justify-start items-center min-h-screen mx-auto p-3">
-      <div className="w-full p-6 z-10">
-        <PageHeader eyebrow="Visual Archive" title="My Gallery" />
+    <section className="z-10 mx-auto flex min-h-screen flex-col items-center justify-start p-3">
+      <div className="z-10 w-full p-4 sm:p-6">
+        <PageHeader
+          eyebrow="Visual Archive // Optics & 3D"
+          title="My Gallery"
+          meta={`${galleryItems.length} ARCHIVED FRAMES`}
+        />
 
-        {/* Category filter */}
-        <div className="fixed bottom-6 left-0 p-3 flex flex-wrap w-full z-3 gap-2 justify-center">
-          <div className=" py-4 backdrop-blur-3xl bg-black/60 px-5 text-sm md:text-base rounded-3xl drop-shadow-2xl">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`cursor-target px-3 py-1 z-2 mx-1 rounded-3xl border-white/50 ${
-                activeCategory === cat
-                  ? "bg-bright-purple text-white"
-                  : "text-white hover:bg-white/60 hover:text-black transition-all duration-300"
-              }`}
-            >
-              {cat}
+        {status === "ready" && categories.length > 1 && (
+          <CategoryFilter
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelect={selectCategory}
+            counts={counts}
+            layoutId="gallery-category-pill"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[95vw] -translate-x-1/2"
+          />
+        )}
+
+        {status === "error" ? (
+          <div
+            role="alert"
+            className="mx-auto mt-10 flex max-w-lg flex-col items-center gap-4 border border-white/10 bg-[#0c0c10]/70 p-8 text-center"
+          >
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-bright-purple">
+              Signal Lost // Archive Unreachable
+            </p>
+            <p className="font-body text-sm text-[#EAEAEA]/65">{errorMessage}</p>
+            <button type="button" onClick={retry} className="btn-bracket btn-bracket--ghost cursor-target">
+              <span className="btn-bracket-corner" />
+              Retry
             </button>
-          ))}
           </div>
-        </div>
-
-        {/* Masonry layout */}
-        <div className="columns-2 md:columns-3 lg:columns-4 gap-2 pb-24">
-          {isLoading
-            ? SKELETON_HEIGHTS.map((height, idx) => (
+        ) : (
+          <div className="mx-auto max-w-7xl columns-1 gap-3 pb-28 sm:columns-2 md:columns-3 lg:columns-4">
+            {status === "loading" &&
+              SKELETON_HEIGHTS.map((height, index) => (
                 <div
-                  key={idx}
-                  className="break-inside-avoid mb-2 rounded-2xl bg-white/5 animate-pulse"
+                  key={index}
+                  className="mb-3 break-inside-avoid bg-white/5 motion-safe:animate-pulse"
                   style={{ height }}
                 />
-              ))
-            : filteredTools.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="break-inside-avoid relative group cursor-pointer mb-2 overflow-hidden rounded-2xl"
-                  onClick={() => setSelectedImage(item.publicUrl)}
-                >
-                  <LazyImage
-                    src={item.publicUrl}
-                    alt={item.title}
-                    className="shadow-md"
-                    imgClassName="transition-all duration-500 group-hover:scale-[1.02] group-hover:shadow-[0_12px_28px_rgba(154,112,245,0.2)]"
-                  />
-                  {/* Pinterest-style hover reveal: category tag */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none flex flex-col justify-end p-4">
-                    {item.categories?.[0] && (
-                      <span className="self-start font-mono text-[10px] tracking-widest text-bright-purple/90 uppercase bg-black/40 backdrop-blur-sm px-2 py-0.5 border-l border-bright-purple">
-                        {item.categories[0]}
-                      </span>
-                    )}
-                  </div>
-                </div>
               ))}
-        </div>
 
-        {/* Modal overlay */}
-        {selectedImage && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md"
-            onClick={() => setSelectedImage(null)}
-          >
-            <img
-              src={selectedImage}
-              className="max-h-[80vh] max-w-[90vw] rounded-xl shadow-lg transform transition-transform scale-100 hover:scale-105"
-            />
+            {status === "ready" && filteredItems.length === 0 && (
+              <p className="py-16 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[#EAEAEA]/50">
+                No frames in this category
+              </p>
+            )}
+
+            {status === "ready" &&
+              filteredItems.map((item, index) => (
+                <button
+                  key={item.id ?? `${item.title}-${index}`}
+                  type="button"
+                  onClick={() => setLightboxIndex(index)}
+                  aria-label={`Open ${item.title || "image"} in viewer`}
+                  className="group cursor-target relative mb-3 block w-full break-inside-avoid overflow-hidden border border-white/10 text-left active:scale-[0.97] transition-[transform,border-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-purple [@media(hover:hover)_and_(pointer:fine)]:hover:border-bright-purple/50"
+                >
+                  <LazyImage src={item.publicUrl} alt={item.title || ""} />
+                  <div
+                    className={`pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-t from-black/80 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-300 group-focus-visible:opacity-100 ${FINE_POINTER_HOVER}`}
+                  >
+                    <div className="flex items-end justify-between gap-3">
+                      <div className="flex min-w-0 flex-col items-start gap-1.5">
+                        {item.title && (
+                          <span className="truncate font-sub-head text-sm font-semibold text-[#EAEAEA]">
+                            {item.title}
+                          </span>
+                        )}
+                        {categoriesOf(item)[0] && (
+                          <span className="border-l border-bright-purple bg-black/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-bright-purple/90">
+                            {categoriesOf(item)[0]}
+                          </span>
+                        )}
+                      </div>
+                      <Maximize2 className="size-4 shrink-0 text-[#EAEAEA]/80" aria-hidden="true" />
+                    </div>
+                  </div>
+                </button>
+              ))}
           </div>
         )}
       </div>
+
+      <AnimatePresence>
+        {lightboxIndex !== null && (
+          <GalleryLightbox
+            items={filteredItems}
+            index={lightboxIndex}
+            onClose={() => setLightboxIndex(null)}
+            onIndexChange={setLightboxIndex}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

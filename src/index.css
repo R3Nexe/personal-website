@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
 @theme {
     --font-head: "Orbitron", sans-serif;
@@ -20,7 +25,7 @@ body {
     background-color: #000000;
     color: #EAEAEA;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 ::selection {
@@ -43,29 +48,16 @@ body {
 
 @layer components {
     main {
-        @apply w-full overflow-x-hidden;
+        @apply w-full overflow-x-clip;
     }
 
-    nav {
+    nav[aria-label="Primary"] {
         @apply fixed z-50 w-full;
-
-        div {
-            @apply flex md:flex-row flex-col md:justify-between items-center gap-5 py-5 lg:px-0 px-5 container mx-auto;
-        }
-
-        p {
-            @apply font-sub-head text-3xl -mb-2;
-        }
-
-        a {
-            @apply cursor-pointer text-nowrap;
-        }
-
-        ul {
-            @apply flex-center lg:gap-12 gap-7;
-        }
     }
 
+    nav[aria-label="Primary"] a {
+        @apply cursor-pointer text-nowrap;
+    }
 
     #hero {
         @apply relative z-10 min-h-dvh w-full;
@@ -100,15 +92,25 @@ body {
     }
 
     #about {
-        h2{
-            @apply font-head font-medium
+        h2 {
+            @apply font-head font-medium;
         }
-        p{
-            @apply font-body
+        p {
+            @apply font-body;
         }
-        span {
-            @apply font-bold text-xl hover:text-bright-purple transition-colors duration-300
-        }
+    }
+
+    .editorial-rule {
+        @apply border-white/10;
+    }
+
+    .manifest-row {
+        transition: border-color 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .orbital-ring {
+        border: 1px solid rgba(154, 112, 245, 0.14);
+        border-radius: 9999px;
     }
 
     .techstack {
@@ -121,23 +123,24 @@ body {
         letter-spacing: 0.14em;
         color: rgba(234, 234, 234, 0.5);
         margin-bottom: 14px;
-        transition: color 0.3s ease, text-shadow 0.3s ease;
+        transition: color 250ms var(--ease-out), text-shadow 250ms var(--ease-out);
     }
 
-    .techstack-label:hover {
-        color: var(--color-bright-purple);
-        text-shadow: 0 0 10px rgba(154, 112, 245, 0.4);
-        cursor: pointer;
+    @media (hover: hover) and (pointer: fine) {
+        .techstack-label:hover {
+            color: var(--color-bright-purple);
+            text-shadow: 0 0 10px rgba(154, 112, 245, 0.4);
+            cursor: pointer;
+        }
     }
 
-    /* Cyberpunk-terminal glass panel (About bento grid): purple-tinted glass
-       with a faint grain texture via ::after, so panels read as an unstable
-       holo-terminal surface rather than flat glass. Sharpens to a brighter
-       purple border and a heavier blur on hover. */
+    /* Holo-terminal glass panel: purple-tinted translucent glass with a subtle
+       noise texture. Explicit property transitions avoid layout/blur repaints. */
     .glass-panel {
-        @apply relative overflow-hidden backdrop-blur-md transition-all duration-500;
+        @apply relative overflow-hidden backdrop-blur-md;
         border: 1px solid rgba(154, 112, 245, 0.2);
         background-color: rgba(10, 10, 10, 0.6);
+        transition: border-color 250ms var(--ease-out), background-color 250ms var(--ease-out);
     }
 
     .glass-panel::after {
@@ -147,14 +150,14 @@ body {
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
-    .glass-panel:hover {
-        border-color: rgba(154, 112, 245, 0.6);
-        backdrop-filter: blur(24px);
+    @media (hover: hover) and (pointer: fine) {
+        .glass-panel:hover {
+            border-color: rgba(154, 112, 245, 0.55);
+            background-color: rgba(14, 14, 18, 0.72);
+        }
     }
 
-    /* Rare, brief signal-interference blip on a panel border — same
-       purple/green glitch language as .hud-corner, dialed down to an
-       occasional flash (10s cycle) rather than a constant jitter. */
+    /* Rare, brief signal-interference blip on a panel border */
     .panel-glitch {
         animation: panel-border-jitter 10s linear infinite;
     }
@@ -165,8 +168,7 @@ body {
         98.5% { border-color: rgba(154, 112, 245, 0.6); transform: translate(-0.5px, 0.5px); }
     }
 
-    /* Subtle terminal signal flicker — a barely-there opacity dip every few
-       seconds. Applied only to the decorative CRT scanline overlay. */
+    /* Subtle terminal signal flicker */
     .terminal-flicker {
         animation: terminal-flicker 6s infinite;
     }
@@ -179,9 +181,7 @@ body {
         88% { opacity: 0.99; }
     }
 
-    /* CRT scanline texture, scoped to whichever section renders it (e.g.
-       About) via position:absolute on a relatively-positioned ancestor —
-       not a global overlay like .hud-grain. */
+    /* CRT scanline texture, scoped to whichever section renders it */
     .crt-overlay {
         @apply absolute inset-0 pointer-events-none;
         background:
@@ -196,12 +196,15 @@ body {
     }
 
     .techstack-icon-tile {
-        @apply flex items-center justify-center p-2.5 rounded-xl bg-[#1a1a1a]/40 transition-all duration-300;
+        @apply flex items-center justify-center p-2.5 rounded-xl bg-[#1a1a1a]/40;
+        transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out);
     }
 
-    .techstack-icon-tile:hover {
-        @apply -translate-y-0.5;
-        box-shadow: 0 12px 28px rgba(154, 112, 245, 0.2);
+    @media (hover: hover) and (pointer: fine) {
+        .techstack-icon-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(154, 112, 245, 0.2);
+        }
     }
 
     .techstack-icon-img {
@@ -279,8 +282,8 @@ body {
     }
 
     .page-header {
-        @apply relative flex flex-col items-center text-center z-2;
-        margin-top: 10vh;
+        @apply relative flex flex-col items-center text-center z-2 w-full px-4;
+        margin-top: max(5.5rem, 10vh);
         margin-bottom: 2.5rem;
     }
 
@@ -288,8 +291,8 @@ body {
         @apply absolute pointer-events-none;
         top: 50%;
         left: 50%;
-        width: 260px;
-        height: 260px;
+        width: 240px;
+        height: 240px;
         transform: translate(-50%, -50%);
         border: 1px solid rgba(154, 112, 245, 0.12);
         border-radius: 9999px;
@@ -309,53 +312,27 @@ body {
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 0.16em;
-        color: rgba(154, 112, 245, 0.75);
+        color: rgba(154, 112, 245, 0.8);
         margin-bottom: 0.5rem;
     }
 
     .page-header-title {
-        @apply text-5xl;
-    }
-
-    .tools-status {
-        @apply flex items-center gap-3 mt-2 px-5 py-2.5 rounded-full border backdrop-blur-xl;
-        border-color: rgba(154, 112, 245, 0.3);
-        background: rgba(26, 26, 26, 0.4);
-    }
-
-    .tools-status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 9999px;
-        background: #9A70F5;
-        box-shadow: 0 0 8px 2px rgba(154, 112, 245, 0.6);
-        animation: hud-pulse 1.6s ease-in-out infinite;
-    }
-
-    .tools-status-label {
-        @apply font-sub-head uppercase;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        color: rgba(234, 234, 234, 0.8);
-    }
-
-    .tools-status-note {
-        @apply font-body text-sm mt-6;
-        color: rgba(234, 234, 234, 0.5);
-        max-width: 32ch;
+        @apply max-w-full flex justify-center;
     }
 
     .card-target {
-        @apply absolute pointer-events-none transition-opacity duration-300;
+        @apply absolute pointer-events-none;
         width: 14px;
         height: 14px;
         opacity: 0.3;
         border-color: rgba(154, 112, 245, 0.8);
+        transition: opacity 250ms var(--ease-out);
     }
 
-    .group:hover .card-target {
-        animation: card-target-glitch 0.5s steps(3, end) 1 forwards;
+    @media (hover: hover) and (pointer: fine) {
+        .group:hover .card-target {
+            animation: card-target-glitch 0.5s steps(3, end) 1 forwards;
+        }
     }
 
     @keyframes card-target-glitch {
@@ -390,21 +367,24 @@ body {
     }
 
     .btn-bracket {
-        @apply relative inline-flex items-center font-sub-head uppercase;
+        @apply relative inline-flex items-center font-sub-head uppercase select-none;
         font-size: 0.875rem;
         font-weight: 500;
         letter-spacing: 0.1em;
         padding: 10px 22px;
         border: 1px solid transparent;
-        transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+        transition:
+            color 220ms var(--ease-out),
+            background-color 220ms var(--ease-out),
+            border-color 220ms var(--ease-out),
+            transform 140ms var(--ease-out);
     }
 
-    /* Signature bracket glyphs: [ label ] in the terminal-menu language, dim at
-       rest, brightening and nudging outward on hover — the button "opens". */
+    /* Signature bracket glyphs: [ label ] in the terminal-menu language */
     .btn-bracket::before,
     .btn-bracket::after {
         opacity: 0.4;
-        transition: opacity 0.3s, transform 0.3s;
+        transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
     }
 
     .btn-bracket::before {
@@ -417,18 +397,27 @@ body {
         margin-left: 0.6em;
     }
 
-    .btn-bracket:hover::before {
-        opacity: 1;
-        transform: translateX(-3px);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-bracket:hover::before {
+            opacity: 1;
+            transform: translateX(-3px);
+        }
+
+        .btn-bracket:hover::after {
+            opacity: 1;
+            transform: translateX(3px);
+        }
+
+        .btn-bracket:hover .btn-bracket-corner {
+            opacity: 1;
+        }
     }
 
-    .btn-bracket:hover::after {
-        opacity: 1;
-        transform: translateX(3px);
+    /* Tactile press feedback */
+    .btn-bracket:active {
+        transform: scale(0.97);
     }
 
-    /* Touch feedback: the button "opens" on press too, since :hover never
-       fires on touch devices — a tap gets the same acknowledgment as a hover. */
     .btn-bracket:active .btn-bracket-corner {
         opacity: 1;
     }
@@ -444,27 +433,26 @@ body {
     }
 
     .btn-bracket-corner {
-        @apply absolute pointer-events-none opacity-0 transition-opacity duration-300;
+        @apply absolute pointer-events-none opacity-0;
         top: 4px;
         left: 4px;
         width: 8px;
         height: 8px;
         border-top: 1.5px solid;
         border-left: 1.5px solid;
-    }
-
-    .btn-bracket:hover .btn-bracket-corner {
-        @apply opacity-100;
+        transition: opacity 220ms var(--ease-out);
     }
 
     .btn-bracket--primary {
         color: rgba(234, 234, 234, 0.9);
     }
 
-    .btn-bracket--primary:hover {
-        color: #ffffff;
-        background: rgba(154, 112, 245, 0.85);
-        border-color: rgba(154, 112, 245, 0.85);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-bracket--primary:hover {
+            color: #ffffff;
+            background: rgba(154, 112, 245, 0.85);
+            border-color: rgba(154, 112, 245, 0.85);
+        }
     }
 
     .btn-bracket--primary .btn-bracket-corner {
@@ -475,10 +463,12 @@ body {
         color: rgba(154, 112, 245, 0.85);
     }
 
-    .btn-bracket--ghost:hover {
-        background: rgba(154, 112, 245, 0.1);
-        border-color: rgba(154, 112, 245, 0.5);
-        color: #ffffff;
+    @media (hover: hover) and (pointer: fine) {
+        .btn-bracket--ghost:hover {
+            background: rgba(154, 112, 245, 0.1);
+            border-color: rgba(154, 112, 245, 0.5);
+            color: #ffffff;
+        }
     }
 
     .btn-bracket--ghost .btn-bracket-corner {
@@ -526,16 +516,8 @@ body {
         left: 40px;
     }
 
-    /* ── Singularity Intake loader ──────────────────────────────────────────
-       A black-hole loading screen. Everything reads off two inline CSS vars the
-       React component keeps live: --charge (0→1, the collapse progress) and
-       --chaos (0→1, eased) which drives how violent the motion gets as the site
-       "falls in". The looping animations here are all neutralised by the global
-       prefers-reduced-motion block below, so the reduced-motion frame is still. */
+    /* ── Singularity Intake loader ────────────────────────────────────────── */
 
-    /* The 64px HUD grid, but masked to a hole in the middle (matter has already
-       fallen past the horizon) and slowly breathing. It spins/scales faster the
-       closer we get to the singularity. */
     .loader-grid-warp {
         @apply fixed pointer-events-none;
         inset: -50%;
@@ -557,9 +539,6 @@ body {
         50% { transform: scale(1.06) rotate(calc(var(--chaos, 0) * 2deg)); }
     }
 
-    /* The central shake target. Amplitude and speed both climb with --chaos, so
-       the core sits dead-still at 0% and judders hard as it breaches. The corner
-       brackets / telemetry stay pinned (a steady instrument reading a wild core). */
     .loader-stage {
         animation: loader-tremor var(--tremor-speed, 0.14s) steps(2, end) infinite;
     }
@@ -572,14 +551,11 @@ body {
         100% { transform: translate(0, 0); }
     }
 
-    /* Pure-black event-horizon disc. Size + glow are set inline from progress. */
-    /* Fixed box at max size; growth is a compositor-only transform: scale, never
-       an animated width/height (which would thrash layout every progress tick). */
     .loader-core {
         @apply relative rounded-full;
         background: #000000;
         will-change: transform;
-        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.4s var(--ease-out);
     }
 
     .loader-lensing-ring {
@@ -595,8 +571,6 @@ body {
         100% { transform: rotate(360deg) scale(1); }
     }
 
-    /* Big Orbitron readout. RGB-split chromatic glitch that fires more often as
-       chaos rises (--glitch-speed shrinks); goes green-tinged past the horizon. */
     .loader-percent {
         @apply font-head font-bold tracking-tighter;
         color: var(--color-white);
@@ -627,8 +601,6 @@ body {
         vertical-align: -1px;
     }
 
-    /* Terminal white-out: at 100% the core collapses and the whole void flashes
-       once before the overlay fades to reveal the site. */
     .loader-flash {
         @apply fixed inset-0 pointer-events-none;
         background: radial-gradient(circle at center, rgba(234, 234, 234, 0.95) 0%, rgba(154, 112, 245, 0.6) 30%, transparent 70%);
@@ -637,27 +609,17 @@ body {
     }
 
     @keyframes loader-flash {
-        0% { opacity: 0; transform: scale(0.2); }
-        45% { opacity: 1; transform: scale(1.1); }
-        100% { opacity: 0; transform: scale(1.6); }
+        0% { opacity: 0; transform: scale(0.92); }
+        45% { opacity: 1; transform: scale(1.06); }
+        100% { opacity: 0; transform: scale(1.4); }
     }
-
 }
 
-/* On-brand keyboard focus. The custom cursor hides the system pointer, so a
-   clear, on-system focus ring matters for keyboard users — nebula purple, not
-   the browser-default blue. Only shows for keyboard focus, never mouse clicks. */
 :focus-visible {
     outline: 2px solid rgba(154, 112, 245, 0.9);
     outline-offset: 2px;
 }
 
-/* Respect the visitor's reduced-motion preference. Unlayered so it wins the
-   cascade: neutralise the looping HUD glitch/pulse animations and collapse
-   transitions to near-instant. Every keyframe here ends on a visible state
-   (opacity 1, zero offset), so snapping to the end never hides an element.
-   JS-driven motion (framer-motion, GSAP, the canvas fuzz, the video) is gated
-   separately in its own components. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

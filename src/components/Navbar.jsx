@@ -1,21 +1,23 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react"; // hamburger + close icons
+import { motion, useReducedMotion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+
+const NAV_LINKS = [
+  { name: "Home", path: "/" },
+  { name: "Projects", path: "/projects" },
+  { name: "Tools", path: "/tools" },
+  { name: "Uses", path: "/uses" },
+  { name: "Gallery", path: "/gallery" },
+];
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { pathname } = useLocation();
+  const reduceMotion = useReducedMotion();
   const panelRef = useRef(null);
   const menuButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
-
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Projects", path: "/projects" },
-    { name: "Tools", path: "/tools" },
-    { name: "Uses", path: "/uses" },
-    { name: "Gallery", path: "/gallery" },
-  ];
 
   // While the mobile menu is open, treat it as a real modal: lock body scroll,
   // move focus into the panel, trap Tab within it, close on Escape, and return
@@ -57,8 +59,13 @@ export const Navbar = () => {
     };
   }, [isOpen]);
 
+  // Admin Console renders its own navigation shell.
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
   const linkClasses = (path) =>
-    `cursor-target transition-colors hover:text-bright-purple ${
+    `cursor-target relative inline-flex items-center active:scale-[0.97] transition-[color,transform] duration-200 ease-out hover:text-bright-purple ${
       pathname === path
         ? "text-bright-purple font-bold"
         : "text-neutral-300 font-medium hover:font-bold"
@@ -69,41 +76,54 @@ export const Navbar = () => {
       aria-label="Primary"
       className="fixed top-0 left-0 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))]"
     >
-      {/* desktop navigation bar */}
-      {/* py-2 overrides the ~20px py-5 the global `nav div` rule leaks onto every
-          nav div, so the capsule reads as a slim floating pill, not a lozenge. */}
-      <div className="w-fit mx-auto hidden md:flex justify-center items-center border px-4 py-2 border-white/30 rounded-full backdrop-blur-xl">
-        <ul className="flex gap-6">
-          {navLinks.map((link) => (
-            <li key={link.name} className="uppercase font-sub-head">
-              <Link
-                to={link.path}
-                aria-current={pathname === link.path ? "page" : undefined}
-                className={`text-sm ${linkClasses(link.path)}`}
-              >
-                {link.name}
-              </Link>
-            </li>
-          ))}
+      {/* Desktop navigation bar */}
+      <div className="w-fit mx-auto hidden md:flex justify-center items-center border px-5 py-2.5 border-white/25 bg-black/55 rounded-full backdrop-blur-xl">
+        <ul className="flex items-center gap-6">
+          {NAV_LINKS.map((link) => {
+            const isActive = pathname === link.path;
+            return (
+              <li key={link.name} className="uppercase font-sub-head">
+                <Link
+                  to={link.path}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`text-sm tracking-[0.06em] ${linkClasses(link.path)}`}
+                >
+                  {link.name}
+                  {isActive && (
+                    <motion.span
+                      layoutId={reduceMotion ? undefined : "nav-active-dot"}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 32 }
+                      }
+                      className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-bright-purple shadow-[0_0_8px_rgba(154,112,245,0.8)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
-      {/* mobile menu button */}
-      <div className="md:hidden flex items-end">
+      {/* Mobile menu button */}
+      <div className="md:hidden flex justify-end px-4 py-3">
         <button
           ref={menuButtonRef}
           type="button"
           aria-label="Open menu"
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
-          className="cursor-target p-2 backdrop-blur-3xl rounded-full"
+          className="cursor-target p-2 backdrop-blur-3xl rounded-full active:scale-[0.97] transition-transform duration-150 ease-out"
           onClick={() => setIsOpen(true)}
         >
-          <Menu className="size-10" />
+          <Menu className="size-9" />
         </button>
       </div>
 
-      {/* mobile menu — full-screen modal takeover */}
+      {/* Mobile menu — full-screen modal takeover */}
       {isOpen && (
         <div
           id="mobile-menu"
@@ -111,36 +131,31 @@ export const Navbar = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
-          className="fixed md:hidden inset-0 h-full w-full bg-black/50 backdrop-blur-2xl z-40 p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] flex flex-col"
+          className="fixed md:hidden inset-0 h-full w-full bg-black/60 backdrop-blur-2xl z-40 p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] flex flex-col"
         >
-          {/* flex-row + w-full override the global `nav div` rule (which forces
-              flex-col + items-center) so the close button lands top-right. */}
           <div className="flex flex-row justify-end w-full">
             <button
               ref={closeButtonRef}
               type="button"
               aria-label="Close menu"
-              className="cursor-target p-2"
+              className="cursor-target p-2 active:scale-[0.97] transition-transform duration-150 ease-out"
               onClick={() => setIsOpen(false)}
             >
               <X className="size-10" />
             </button>
           </div>
-          {/* Scroll container + auto-margin list: the list centers when it fits
-              and its margins collapse to scroll-from-top when it doesn't (landscape
-              phones), so no link is ever clipped. Links shrink on short viewports. */}
           <div className="flex flex-1 flex-col w-full overflow-y-auto min-h-0">
             <ul className="flex flex-col w-full gap-4 [@media(min-height:601px)]:my-auto [@media(max-height:600px)]:py-4">
-              {navLinks.map((link) => (
+              {NAV_LINKS.map((link) => (
                 <li
                   key={link.name}
-                  className="uppercase text-6xl sm:text-7xl [@media(max-height:600px)]:text-4xl"
+                  className="uppercase font-sub-head text-5xl sm:text-7xl [@media(max-height:600px)]:text-4xl"
                 >
                   <Link
                     to={link.path}
                     aria-current={pathname === link.path ? "page" : undefined}
                     className={linkClasses(link.path)}
-                    onClick={() => setIsOpen(false)} // close after navigation
+                    onClick={() => setIsOpen(false)}
                   >
                     {link.name}
                   </Link>
