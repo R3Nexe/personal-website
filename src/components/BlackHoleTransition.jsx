@@ -2,8 +2,12 @@ import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getSingularityAnchor } from "../lib/singularityGeometry";
 
-const INTAKE_MS = 200;
-const RELEASE_MS = 280;
+const EXPAND_MS = 300;
+const HOLD_MS = 220;
+const SHRINK_MS = 380;
+
+const EXPAND_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
+const SHRINK_EASING = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 const isNativeScrollRoute = (pathname) =>
   pathname.startsWith("/admin") || pathname.startsWith("/crm");
@@ -33,34 +37,21 @@ const transitionTargetFor = (e, from) => {
   return url;
 };
 
-// The veil covers the viewport independently. This keeps the rim thin and
-// the travel distance proportional to the core, even on ultrawide screens.
-function playPhase(veil, disc, pathname, entering) {
-  const { x, y, radius } = getSingularityAnchor(pathname, window.innerWidth, window.innerHeight, {
-    preferLiveCore: !entering,
-  });
-  const timing = {
-    duration: entering ? RELEASE_MS : INTAKE_MS,
-    direction: entering ? "reverse" : "normal",
-    fill: entering ? "none" : "forwards",
-  };
-  const transform = (scale, angle) =>
-    `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale}) rotate(${angle}deg)`;
+const getCoverRadius = (x, y, width, height) =>
+  Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * 1.08;
 
-  disc.style.width = disc.style.height = `${radius * 2}px`;
-  disc.animate(
-    [
-      { transform: transform(1, entering ? 110 : 0), opacity: 0 },
-      { offset: 0.24, opacity: 1 },
-      { offset: 0.65, opacity: 0.85 },
-      { transform: transform(3.6, 55), opacity: 0 },
-    ],
-    { ...timing, easing: "cubic-bezier(0.32, 0.08, 0.56, 0.78)" },
-  );
-  return veil.animate([{ opacity: 0 }, { opacity: 1 }], {
-    ...timing,
-    easing: "cubic-bezier(0.35, 0, 0.65, 1)",
-  });
+const discTransform = (x, y, scale, angle) =>
+  `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale}) rotate(${angle}deg)`;
+
+function configureDisc(disc, pathname, preferLiveCore) {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const { x, y, radius } = getSingularityAnchor(pathname, width, height, { preferLiveCore });
+  const coverRadius = Math.max(radius, getCoverRadius(x, y, width, height));
+  const diameter = Math.ceil(coverRadius * 2);
+  disc.style.width = `${diameter}px`;
+  disc.style.height = `${diameter}px`;
+  return { x, y, minScale: radius / coverRadius };
 }
 
 export default function BlackHoleTransition() {
@@ -73,19 +64,53 @@ export default function BlackHoleTransition() {
   useLayoutEffect(() => {
     const veil = veilRef.current;
     const disc = discRef.current;
-    if (!disc.animate) return;
+    if (!disc?.animate || !veil) return undefined;
 
-    const cancelPhase = () => {
+    let holdTimer = 0;
+
+    const cancelAll = () => {
+      if (holdTimer) {
+        window.clearTimeout(holdTimer);
+        holdTimer = 0;
+      }
       for (const animation of [...disc.getAnimations(), ...veil.getAnimations()]) {
         animation.cancel();
       }
+      disc.style.opacity = "0";
+      veil.style.opacity = "0";
     };
 
-    // Start revealing on the commit itself, before the new route paints.
+    // Route just committed: keep screen pitch black for a brief beat, then shrink
+    // the black hole from full-screen coverage back to its resting size.
     if (arriving.current && !prefersReducedMotion()) {
-      playPhase(veil, disc, pathname, true);
+      arriving.current = false;
+      veil.style.opacity = "1";
+      disc.style.opacity = "0";
+
+      holdTimer = window.setTimeout(() => {
+        holdTimer = 0;
+        const { x, y, minScale } = configureDisc(disc, pathname, false);
+        disc.style.opacity = "1";
+        veil.style.opacity = "0";
+
+        const shrink = disc.animate(
+          [
+            { transform: discTransform(x, y, 1, 70), opacity: 1 },
+            { offset: 0.85, opacity: 1 },
+            { transform: discTransform(x, y, minScale, 0), opacity: 0 },
+          ],
+          { duration: SHRINK_MS, easing: SHRINK_EASING, fill: "forwards" },
+        );
+        shrink.onfinish = () => {
+          shrink.cancel();
+          disc.style.opacity = "0";
+        };
+      }, HOLD_MS);
+    } else {
+      arriving.current = false;
+      veil.style.opacity = "0";
+      disc.style.opacity = "0";
     }
-    arriving.current = false;
 
     let pending = null;
     const onClick = (event) => {
@@ -94,14 +119,26 @@ export default function BlackHoleTransition() {
       if (!url) return;
       event.preventDefault();
 
-      // A second click during intake changes the destination without replaying it.
+      // A second click during expansion updates the destination without restarting.
       const inFlight = pending !== null;
       pending = url.pathname + url.search + url.hash;
       if (inFlight) return;
 
-      cancelPhase();
-      const intake = playPhase(veil, disc, pathname, false);
-      intake.onfinish = () => {
+      cancelAll();
+      const { x, y, minScale } = configureDisc(disc, pathname, true);
+      disc.style.opacity = "1";
+
+      const expand = disc.animate(
+        [
+          { transform: discTransform(x, y, minScale, 0), opacity: 1 },
+          { transform: discTransform(x, y, 1, 70), opacity: 1 },
+        ],
+        { duration: EXPAND_MS, easing: EXPAND_EASING, fill: "forwards" },
+      );
+
+      expand.onfinish = () => {
+        // Lock the viewport to solid black before swapping routes.
+        veil.style.opacity = "1";
         arriving.current = true;
         navigate(pending);
       };
@@ -110,7 +147,17 @@ export default function BlackHoleTransition() {
     document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("click", onClick, true);
-      cancelPhase();
+      if (holdTimer) {
+        window.clearTimeout(holdTimer);
+        holdTimer = 0;
+      }
+      for (const animation of [...disc.getAnimations(), ...veil.getAnimations()]) {
+        animation.cancel();
+      }
+      if (!arriving.current) {
+        veil.style.opacity = "0";
+        disc.style.opacity = "0";
+      }
     };
   }, [key, pathname, navigate]);
 

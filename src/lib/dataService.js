@@ -1,6 +1,11 @@
 import { supabase } from "./supabaseClient";
 
 const STORAGE_BUCKETS = new Set(["gallery", "assets"]);
+const dataCache = new Map();
+
+export function getCachedData(table) {
+  return dataCache.has(table) ? dataCache.get(table) : null;
+}
 
 const OPTIONAL_EXTENDED_KEYS = new Set([
   "tech_stack",
@@ -106,7 +111,9 @@ export async function fetchProjects() {
     .order("id", { ascending: true });
 
   if (error) handleError("fetchProjects", error);
-  return sortItems(normalize(data));
+  const result = sortItems(normalize(data));
+  dataCache.set("projects", result);
+  return result;
 }
 
 export async function fetchUses() {
@@ -116,7 +123,9 @@ export async function fetchUses() {
     .order("id", { ascending: true });
 
   if (error) handleError("fetchUses", error);
-  return sortItems(normalize(data));
+  const result = sortItems(normalize(data));
+  dataCache.set("uses", result);
+  return result;
 }
 
 export async function fetchTechStack() {
@@ -126,7 +135,9 @@ export async function fetchTechStack() {
     .order("id", { ascending: true });
 
   if (error) handleError("fetchTechStack", error);
-  return sortItems(normalize(data));
+  const result = sortItems(normalize(data));
+  dataCache.set("techstack", result);
+  return result;
 }
 
 export async function fetchGallery() {
@@ -136,7 +147,9 @@ export async function fetchGallery() {
     .order("id", { ascending: true });
 
   if (error) handleError("fetchGallery", error);
-  return sortItems(normalize(data));
+  const result = sortItems(normalize(data));
+  dataCache.set("gallery", result);
+  return result;
 }
 
 export async function fetchTools() {
@@ -218,6 +231,7 @@ export async function createRecord(table, payload) {
     handleError(`createRecord:${table}`, error);
   }
 
+  dataCache.delete(table);
   return normalizeRow(data);
 }
 
@@ -238,12 +252,14 @@ export async function updateRecord(table, id, payload) {
     handleError(`updateRecord:${table}`, error);
   }
 
+  dataCache.delete(table);
   return normalizeRow(data);
 }
 
 export async function deleteRecord(table, id) {
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) handleError(`deleteRecord:${table}`, error);
+  dataCache.delete(table);
   return true;
 }
 

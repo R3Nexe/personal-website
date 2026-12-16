@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { AsciiFilterSkeleton, AsciiLedgerSkeleton, AsciiReveal } from "../components/AsciiSkeletons";
 import CategoryFilter from "../components/CategoryFilter";
 import FloatingCursorPreview from "../components/FloatingCursorPreview";
 import PageHeader from "../components/PageHeader";
 import { publicUrl } from "../lib/assets";
-import { fetchUses } from "../lib/dataService";
+import { fetchUses, getCachedData } from "../lib/dataService";
 
 const ALL_CATEGORY = "All";
 const UNCATEGORIZED = "Other";
@@ -20,7 +19,6 @@ const PREFERRED_CATEGORIES = [
   "Art",
   "Security",
 ];
-const SKELETON_ROWS = 6;
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const pad = (value) => String(value).padStart(2, "0");
@@ -181,8 +179,8 @@ function SpecRow({ item, index, imageUrl, isActive, isExpanded, onPointerEnter, 
 
 export default function Uses() {
   const reduceMotion = useReducedMotion();
-  const [tools, setTools] = useState([]);
-  const [status, setStatus] = useState("loading");
+  const [tools, setTools] = useState(() => getCachedData("uses") ?? []);
+  const [status, setStatus] = useState(() => (getCachedData("uses") ? "ready" : "loading"));
   const [errorMessage, setErrorMessage] = useState("");
   const [reloadToken, setReloadToken] = useState(0);
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
@@ -315,23 +313,19 @@ export default function Uses() {
     <section className="archive-page">
       <PageHeader archive eyebrow="Equipment Manifest // Daily Drive" title="My Uses" />
 
-      {status !== "error" && (
+      {status === "ready" && (
         <div className="archive-filters">
-          {status === "loading" ? (
-            <AsciiFilterSkeleton archive label="Loading manifest filters" />
-          ) : (
-            <CategoryFilter
-              archive
-              categories={categories}
-              activeCategory={activeCategory}
-              onSelect={setActiveCategory}
-              counts={counts}
-              layoutId="uses-category-pill"
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              searchPlaceholder="Search gear"
-            />
-          )}
+          <CategoryFilter
+            archive
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelect={setActiveCategory}
+            counts={counts}
+            layoutId="uses-category-pill"
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search gear"
+          />
         </div>
       )}
 
@@ -349,14 +343,10 @@ export default function Uses() {
             Retry
           </button>
         </div>
+      ) : status === "loading" ? (
+        <div className="min-h-[26rem]" aria-busy="true" />
       ) : (
-        <AsciiReveal loading={status === "loading"} preset="decode" duration="fast">
-          {status === "loading" ? (
-            <AsciiLedgerSkeleton rows={SKELETON_ROWS} label="Loading equipment manifest" />
-          ) : (
-            renderLedger()
-          )}
-        </AsciiReveal>
+        renderLedger()
       )}
 
       <FloatingCursorPreview

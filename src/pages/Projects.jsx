@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { AsciiFilterSkeleton, AsciiLedgerSkeleton, AsciiReveal } from "../components/AsciiSkeletons";
 import CategoryFilter from "../components/CategoryFilter";
 import FloatingCursorPreview from "../components/FloatingCursorPreview";
 import PageHeader from "../components/PageHeader";
@@ -15,7 +14,7 @@ import ProjectDossierDrawer, {
   StackChips,
   StatusBadge,
 } from "../components/ProjectDossierDrawer";
-import { fetchProjects } from "../lib/dataService";
+import { fetchProjects, getCachedData } from "../lib/dataService";
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 const BASE_CATEGORIES = ["Web", "Machine Learning", "Computer Vision"];
@@ -178,8 +177,8 @@ function FeaturedSpotlight({ project, reduceMotion, onOpen }) {
 
 const Projects = () => {
   const reduceMotion = useReducedMotion();
-  const [projectsData, setProjectsData] = useState([]);
-  const [loadState, setLoadState] = useState("loading");
+  const [projectsData, setProjectsData] = useState(() => getCachedData("projects") ?? []);
+  const [loadState, setLoadState] = useState(() => (getCachedData("projects") ? "ready" : "loading"));
   const [dataError, setDataError] = useState(null);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -187,8 +186,8 @@ const Projects = () => {
   const [openKey, setOpenKey] = useState(null);
   const pointerRef = useRef(null);
 
-  const loadProjects = useCallback(() => {
-    setLoadState("loading");
+  const loadProjects = useCallback((silent = false) => {
+    if (!silent) setLoadState("loading");
     setDataError(null);
     fetchProjects()
       .then((data) => {
@@ -224,7 +223,7 @@ const Projects = () => {
   }, []);
 
   useEffect(() => {
-    loadProjects();
+    loadProjects(Boolean(getCachedData("projects")));
   }, [loadProjects]);
 
   const categories = useMemo(
@@ -383,35 +382,25 @@ const Projects = () => {
           onOpen={() => setOpenKey(projectKey(spotlight))}
         />
       )}
-      {showControls && (
+      {showControls && loadState === "ready" && (
         <div className="archive-filters">
-          {loadState === "loading" ? (
-            <AsciiFilterSkeleton archive label="Loading mission filters" />
-          ) : (
-            <CategoryFilter
-              archive
-              categories={categories}
-              activeCategory={activeCategory}
-              onSelect={setActiveCategory}
-              counts={counts}
-              layoutId="projects-category-pill"
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              searchPlaceholder="Search projects"
-            />
-          )}
+          <CategoryFilter
+            archive
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelect={setActiveCategory}
+            counts={counts}
+            layoutId="projects-category-pill"
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search projects"
+          />
         </div>
       )}
-      {loadState === "error" ? (
-        renderBody()
+      {loadState === "loading" ? (
+        <div className="min-h-[26rem]" aria-busy="true" />
       ) : (
-        <AsciiReveal loading={loadState === "loading"} preset="decode" duration="fast">
-          {loadState === "loading" ? (
-            <AsciiLedgerSkeleton rows={6} label="Loading missions" />
-          ) : (
-            renderBody()
-          )}
-        </AsciiReveal>
+        renderBody()
       )}
       <FloatingCursorPreview
         isVisible={Boolean(hoveredProject) && !openProject}

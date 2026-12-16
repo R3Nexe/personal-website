@@ -57,6 +57,132 @@ body.dg-scroll-lock {
   will-change: transform;
 }
 
+.sphere-root .dome-singularity {
+  --bh-size: clamp(110px, calc(var(--radius) * 0.34), 210px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--radius) * -1));
+}
+
+.sphere-root .dome-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--bh-size) * 2.8);
+  height: calc(var(--bh-size) * 2.8);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(154, 112, 245, 0.32) 0%,
+    rgba(154, 112, 245, 0.12) 38%,
+    rgba(0, 0, 0, 0) 70%
+  );
+}
+
+.sphere-root .dome-disk-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--bh-size) * 2.25);
+  height: calc(var(--bh-size) * 2.25);
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateZ(-14deg) rotateX(74deg);
+}
+
+.sphere-root .dome-disk-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(154, 112, 245, 0.12) 0deg,
+    rgba(154, 112, 245, 0.92) 65deg,
+    rgba(234, 234, 234, 0.95) 95deg,
+    rgba(154, 112, 245, 0.45) 145deg,
+    rgba(154, 112, 245, 0.1) 210deg,
+    rgba(154, 112, 245, 0.78) 285deg,
+    rgba(234, 234, 234, 0.55) 315deg,
+    rgba(154, 112, 245, 0.12) 360deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 34%,
+    black 43%,
+    black 66%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 34%,
+    black 43%,
+    black 66%,
+    transparent 74%
+  );
+  filter: drop-shadow(0 0 18px rgba(154, 112, 245, 0.55));
+  animation: dome-disk-spin 8.5s linear infinite;
+}
+
+.sphere-root .dome-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--bh-size);
+  height: var(--bh-size);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle at 38% 36%,
+    #0e0918 0%,
+    #030206 38%,
+    #000000 72%
+  );
+  box-shadow:
+    0 0 0 1.5px rgba(154, 112, 245, 0.78),
+    0 0 30px rgba(154, 112, 245, 0.48),
+    inset 0 0 18px rgba(154, 112, 245, 0.24);
+}
+
+.sphere-root .dome-core::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 8%,
+    #9a70f5 24%,
+    #eaeaea 28%,
+    transparent 48%,
+    rgba(154, 112, 245, 0.75) 76%,
+    transparent 88%
+  );
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 2px), black 100%);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 2px), black 100%);
+  animation: dome-disk-spin 13s linear infinite reverse;
+}
+
+@keyframes dome-disk-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sphere-root .dome-disk-ring,
+  .sphere-root .dome-core::after {
+    animation: none;
+  }
+}
+
 .sphere-root .overlay,
 .sphere-root .overlay--blur {
   position: absolute;

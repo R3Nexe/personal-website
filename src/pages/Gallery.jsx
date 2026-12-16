@@ -6,8 +6,7 @@ import { LazyImage } from "../components/LazyImage";
 import GalleryLightbox from "../components/GalleryLightbox";
 import DomeGallery from "../components/DomeGallery";
 import PageHeader from "../components/PageHeader";
-import { AsciiGallerySkeleton } from "../components/AsciiSkeletons";
-import { fetchGallery } from "../lib/dataService";
+import { fetchGallery, getCachedData } from "../lib/dataService";
 
 const ALL_CATEGORY = "All";
 const PREFERRED_CATEGORIES = ["Photos", "Sketches", "3D Renders"];
@@ -28,8 +27,11 @@ const orderCategories = (items) => {
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
-  const [galleryItems, setGalleryItems] = useState([]);
-  const [status, setStatus] = useState("loading");
+  const [galleryItems, setGalleryItems] = useState(() => {
+    const cached = getCachedData("gallery");
+    return cached ? cached.map((item) => ({ ...item, publicUrl: resolveGalleryUrl(item.img) })) : [];
+  });
+  const [status, setStatus] = useState(() => (getCachedData("gallery") ? "ready" : "loading"));
   const [sphere, setSphere] = useState(true);
   const [reloadToken, setReloadToken] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -105,7 +107,7 @@ export default function Gallery() {
 
   return (
     <section className="archive-page gallery-page">
-      <div className={orbiting ? "grid min-h-[95svh] items-center gap-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}>
+      <div className={orbiting ? "grid min-h-[95svh] items-center gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,3.75fr)]" : ""}>
         <div className={orbiting ? "gallery-intro" : ""}>
           <PageHeader archive eyebrow="Photography & digital art" title="My Gallery" />
           {hasImages && (
@@ -132,7 +134,6 @@ export default function Gallery() {
             </>
           )}
         </div>
-        {status === "loading" && <AsciiGallerySkeleton className={MASONRY_CLASS} />}
         {status === "error" && (
           <div role="alert" className="flex items-center gap-6 font-body">
             <p>Couldn’t load the gallery.</p>
@@ -141,7 +142,7 @@ export default function Gallery() {
         )}
         {status === "ready" && !hasImages && <p className="font-body text-white/60">No images yet.</p>}
         {orbiting && (
-          <div className="relative h-[74svh] min-h-[520px] w-full lg:h-[calc(100svh-8rem)]">
+          <div className="relative h-[80svh] min-h-[580px] w-full lg:h-[calc(100svh-5rem)]">
             <DomeGallery
               key={activeCategory}
               images={domeImages}
@@ -149,8 +150,9 @@ export default function Gallery() {
               grayscale={false}
               imageBorderRadius="0px"
               openedImageBorderRadius="0px"
-              fit={0.62}
-              minRadius={420}
+              fit={0.74}
+              minRadius={500}
+              segments={32}
             />
           </div>
         )}

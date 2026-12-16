@@ -651,6 +651,13 @@ export default function DomeGallery({
     >
       <div ref={mainRef} className="sphere-main">
         <div className="stage">
+          <div className="dome-singularity" aria-hidden="true">
+            <div className="dome-halo" />
+            <div className="dome-disk-plane">
+              <div className="dome-disk-ring" />
+            </div>
+            <div className="dome-core" />
+          </div>
           <div ref={sphereRef} className="sphere">
             {items.map((it, i) => (
               <div
