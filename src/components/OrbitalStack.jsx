@@ -116,10 +116,11 @@ const monogramOf = (name = "") => {
 };
 
 const TechGlyph = ({ tech, className }) => {
-  const src = resolveIconSrc(tech.icon);
   const [failedSrc, setFailedSrc] = useState(null);
+  const primary = resolveIconSrc(tech.icon);
+  const src = primary === failedSrc ? tech.fallbackIcon : primary;
 
-  if (!src || failedSrc === src) {
+  if (!src || failedSrc === src || failedSrc === "both") {
     return (
       <span
         className="flex size-full items-center justify-center font-mono text-[10px] font-medium tracking-wider text-[#EAEAEA]/80"
@@ -145,7 +146,7 @@ const TechGlyph = ({ tech, className }) => {
           iconPath: tech.icon,
           solution: "Check if icon file exists in Supabase storage and verify path",
         });
-        setFailedSrc(src);
+        setFailedSrc(src === primary ? src : "both");
       }}
     />
   );

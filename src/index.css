@@ -36,6 +36,8 @@ body {
     overflow-x: clip;
 }
 
+html.lenis, html.lenis body { scroll-behavior: auto; }
+
 html:not(.admin-native-scroll),
 body:not(.admin-native-scroll) {
     scrollbar-width: none;
@@ -153,8 +155,65 @@ body:not(.admin-native-scroll) dd {
         @apply border-white/10;
     }
 
+    /* Keep the reading edge left of centre and leave the ruler a wider gutter. */
+    .archive-page {
+        @apply relative z-10 min-h-screen pb-28;
+        margin-inline: 1.25rem;
+        overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 40rem) {
+        .archive-page {
+            max-inline-size: 90rem;
+            margin-inline: max(7.5%, (100% - 90rem) * 0.4) 11%;
+        }
+    }
+
+    /* FuzzyText reserves a transparent buffer on both sides of the glyphs. */
+    .archive-page .page-header-title {
+        margin-inline-start: -37px;
+        max-width: calc(100% + 74px);
+    }
+
+    .archive-filters {
+        @apply mb-10 min-h-11 sm:mb-14;
+        container-type: inline-size;
+    }
+
+    .archive-filters .filter-picker { display: flex; }
+
+    .archive-filters .filter-tabs {
+        display: none;
+    }
+
+    @container (min-width: 46rem) {
+        .archive-filters .filter-tabs:not(.filter-tabs--many) { display: flex; }
+        .archive-filters .filter-picker:not(.filter-picker--many) { display: none; }
+    }
+
+    @container (min-width: 69rem) {
+        .archive-filters .filter-tabs--many { display: flex; }
+        .archive-filters .filter-picker--many { display: none; }
+    }
+
     .manifest-row {
         transition: border-color 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .transit-core {
+        box-shadow:
+            0 0 0 0.5px rgb(154 112 245 / 60%),
+            0 0 16px rgb(154 112 245 / 25%),
+            inset 0 0 8px rgb(154 112 245 / 12%);
+    }
+
+    .transit-core::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: conic-gradient(from 30deg, transparent 5%, #9a70f5 18%, #eaeaea 21%, transparent 42%, #9a70f5 72%, transparent 80%);
+        mask: radial-gradient(closest-side, transparent calc(100% - 1px), black 100%);
     }
 
     .orbital-ring {
@@ -712,4 +771,12 @@ body:not(.admin-native-scroll) dd {
         transition-duration: 0.001ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+.gallery-page { padding-block: 0 4rem; }
+.gallery-intro > header { margin-block-end: 2rem; }
+@media (min-width: 64rem) {
+    .gallery-page { padding-block: 5rem 2rem; }
+    .gallery-page > .grid { min-height: calc(100svh - 7rem); }
+    .gallery-intro > header { margin-block-start: 0; }
 }

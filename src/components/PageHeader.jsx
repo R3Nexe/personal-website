@@ -20,6 +20,7 @@ function Eyebrow({ children }) {
 function Title({ children, className = "" }) {
   return (
     <motion.h1
+      aria-label={children}
       className={`page-header-title font-head ${className}`}
       initial={{ opacity: 0, filter: "blur(8px)" }}
       animate={{ opacity: 1, filter: "blur(0px)" }}
@@ -69,7 +70,7 @@ function Meta({ children, className = "" }) {
   );
 }
 
-export const PageHeader = ({ eyebrow, title, meta, subtitle, align = "left" }) => {
+export const PageHeader = ({ eyebrow, title, meta, subtitle, align = "left", archive = false }) => {
   if (align === "center") {
     return (
       <div className="page-header">
@@ -83,7 +84,11 @@ export const PageHeader = ({ eyebrow, title, meta, subtitle, align = "left" }) =
   }
 
   return (
-    <header className="relative z-2 mt-[max(5.5rem,10vh)] mb-8 flex w-full flex-col gap-4 border-b border-white/10 pb-7 text-left md:flex-row md:items-end md:justify-between">
+    <header className={`relative z-2 flex w-full flex-col gap-4 text-start md:flex-row md:items-end md:justify-between ${
+      archive
+        ? "mt-[clamp(6.5rem,14vh,10rem)] mb-12 sm:mb-[clamp(3.5rem,9vh,7rem)]"
+        : "mt-[max(5.5rem,10vh)] mb-8 border-b border-white/10 pb-7"
+    }`}>
       <div className="relative flex min-w-0 flex-col items-start">
         <div className="page-header-reticle" style={LEFT_RETICLE_OFFSET} aria-hidden="true" />
         <Eyebrow>{eyebrow}</Eyebrow>

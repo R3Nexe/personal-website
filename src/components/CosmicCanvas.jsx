@@ -23,7 +23,7 @@ export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const pointer = {
       tx: width * 0.65,
@@ -60,7 +60,7 @@ export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
       const prevH = height || window.innerHeight;
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -206,12 +206,16 @@ export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    const onResize = () => {
+      resize();
+      if (reduceMotion) drawFrame(0, false);
+    };
+    window.addEventListener("resize", onResize);
 
     if (reduceMotion) {
       drawFrame(0, false);
       return () => {
-        window.removeEventListener("resize", resize);
+        window.removeEventListener("resize", onResize);
       };
     }
 
@@ -231,28 +235,22 @@ export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
     let rafId = 0;
     const start = performance.now();
 
+    // The ambient stars need fewer updates than pointer and scroll interactions.
+    let lastPaint = 0;
     const tick = (now) => {
-      if (!document.hidden) {
+      if (now - lastPaint >= 1000 / 30 - 1) {
         drawFrame((now - start) * 0.001, true);
+        lastPaint = now;
       }
       rafId = requestAnimationFrame(tick);
     };
-
-    const onVisibilityChange = () => {
-      if (!document.hidden && !rafId) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    document.addEventListener("visibilitychange", onVisibilityChange);
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [reduceMotion, showSingularity]);
 

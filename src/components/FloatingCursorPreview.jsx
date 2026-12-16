@@ -6,7 +6,7 @@ const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const VIDEO_URL = /\.(mp4|webm|mov|m4v)(\?.*)?$/i;
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
-const CURSOR_GAP_PX = 28;
+const ROW_GAP_PX = 12;
 const VIEWPORT_MARGIN_PX = 16;
 const RULER_CLEARANCE_PX = 84;
 const FOLLOW_RATE_PER_SECOND = 12;
@@ -26,16 +26,19 @@ const readFinePointerOnServer = () => false;
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-const viewportCenter = () => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-
-function placeBesideCursor(pointer, width, height) {
+// Follow the cursor horizontally while keeping the hovered row readable.
+function previewPosition(x, row, width, height) {
   const maxX = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - width - RULER_CLEARANCE_PX);
   const maxY = Math.max(VIEWPORT_MARGIN_PX, window.innerHeight - height - VIEWPORT_MARGIN_PX);
-  const rightOfCursor = pointer.x + CURSOR_GAP_PX;
-  const x = rightOfCursor <= maxX ? rightOfCursor : pointer.x - CURSOR_GAP_PX - width;
+  const { top, bottom } = row.getBoundingClientRect();
+  const above = top - height - ROW_GAP_PX;
+  const below = bottom + ROW_GAP_PX;
+  const useAbove = above >= VIEWPORT_MARGIN_PX || (below > maxY && top > window.innerHeight - bottom);
+  // Bias the preview toward the open middle of the page, away from the margins.
+  const centerX = x * 0.6 + window.innerWidth * 0.2;
   return {
-    x: clamp(x, VIEWPORT_MARGIN_PX, maxX),
-    y: clamp(pointer.y - height / 2, VIEWPORT_MARGIN_PX, maxY),
+    x: clamp(centerX - width / 2, VIEWPORT_MARGIN_PX, maxX),
+    y: clamp(useAbove ? above : below, VIEWPORT_MARGIN_PX, maxY),
   };
 }
 
@@ -74,9 +77,6 @@ export default function FloatingCursorPreview({
   itemKey,
   title,
   indexLabel,
-  subtitle,
-  meta,
-  ctaLabel,
   mediaUrl,
   mediaAlt,
   renderFallback,
@@ -93,10 +93,11 @@ export default function FloatingCursorPreview({
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
-    if (!isActive || !frame) return undefined;
+    if (!isActive || !frame || !pointerRef.current) return undefined;
 
-    let pointer = pointerRef.current ?? viewportCenter();
-    let position = placeBesideCursor(pointer, frame.offsetWidth, frame.offsetHeight);
+    const { row, x } = pointerRef.current;
+    let pointerX = x;
+    let position = previewPosition(pointerX, row, frame.offsetWidth, frame.offsetHeight);
     let tilt = 0;
     let frameId = 0;
     let lastTime = 0;
@@ -108,7 +109,7 @@ export default function FloatingCursorPreview({
     const step = (time) => {
       const seconds = clamp((time - lastTime) / 1000, 0, MAX_FRAME_SECONDS);
       lastTime = time;
-      const target = placeBesideCursor(pointer, frame.offsetWidth, frame.offsetHeight);
+      const target = previewPosition(pointerX, row, frame.offsetWidth, frame.offsetHeight);
 
       if (reduceMotion) {
         position = target;
@@ -140,13 +141,14 @@ export default function FloatingCursorPreview({
     };
 
     const followPointer = (event) => {
-      pointer = { x: event.clientX, y: event.clientY };
+      pointerX = event.clientX;
       wake();
     };
 
     paint();
     window.addEventListener("pointermove", followPointer, { passive: true });
     window.addEventListener("resize", wake);
+    window.addEventListener("scroll", wake, { passive: true });
     const resizeObserver = new ResizeObserver(wake);
     resizeObserver.observe(frame);
 
@@ -154,9 +156,10 @@ export default function FloatingCursorPreview({
       cancelAnimationFrame(frameId);
       window.removeEventListener("pointermove", followPointer);
       window.removeEventListener("resize", wake);
+      window.removeEventListener("scroll", wake);
       resizeObserver.disconnect();
     };
-  }, [isActive, reduceMotion, pointerRef]);
+  }, [isActive, itemKey, reduceMotion, pointerRef]);
 
   if (!hasFinePointer) return null;
 
@@ -171,7 +174,7 @@ export default function FloatingCursorPreview({
     <div
       ref={frameRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-50 hidden w-[330px] origin-left will-change-transform lg:block xl:w-[390px]"
+      className="pointer-events-none fixed left-0 top-0 z-50 hidden w-[clamp(14rem,21vw,19rem)] will-change-transform lg:block"
     >
       <AnimatePresence>
         {isActive && (
@@ -179,7 +182,7 @@ export default function FloatingCursorPreview({
             key="preview-shell"
             className="relative border border-bright-purple/45 bg-black/95 backdrop-blur-xl"
             initial={shellMotion.hidden}
-            animate={{ ...shellMotion.shown, transition: { duration: 0.22, ease: EASE_OUT } }}
+            animate={{ ...shellMotion.shown, transition: { duration: 0.18, delay: 0.1, ease: EASE_OUT } }}
             exit={{ ...shellMotion.hidden, transition: { duration: 0.13, ease: EASE_OUT } }}
           >
             <span className="card-target card-target--tl z-10" />
@@ -199,24 +202,13 @@ export default function FloatingCursorPreview({
                     renderFallback={renderFallback}
                   />
                 </div>
-                <div className="flex flex-col gap-2 px-4 py-3.5">
-                  <div className="flex items-baseline gap-3">
-                    {indexLabel && (
-                      <span className="font-mono text-[11px] tabular-nums text-bright-purple">
-                        {indexLabel}
-                      </span>
-                    )}
-                    <p className="min-w-0 truncate font-head text-base text-white">{title}</p>
-                  </div>
-                  {subtitle && (
-                    <div className="line-clamp-2 font-body text-xs leading-relaxed text-white/65">
-                      {subtitle}
-                    </div>
+                <div className="flex items-baseline gap-3 px-3 py-2.5">
+                  {indexLabel && (
+                    <span className="font-mono text-[10px] tabular-nums text-bright-purple">
+                      {indexLabel}
+                    </span>
                   )}
-                  <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 font-mono text-[10px] uppercase tracking-[0.16em] tabular-nums">
-                    <span className="min-w-0 truncate text-white/55">{meta}</span>
-                    {ctaLabel && <span className="shrink-0 text-bright-purple">{ctaLabel}</span>}
-                  </div>
+                  <p className="min-w-0 truncate font-sub-head text-sm text-white">{title}</p>
                 </div>
               </motion.div>
             </AnimatePresence>

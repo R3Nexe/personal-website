@@ -1,4 +1,6 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import { useLocation } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 
@@ -83,6 +85,29 @@ export default function RulerScrollbar() {
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion();
   const railRef = useRef(null);
+  const markerRef = useRef(null);
+  const percentRef = useRef(null);
+  const lenisRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (pathname !== "/uses" && pathname !== "/tools") return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      lenisRef.current?.destroy();
+      lenisRef.current = motion.matches ? null : new Lenis({
+        autoRaf: true,
+        lerp: 0.13,
+        prevent: () => document.body.style.overflow === "hidden",
+      });
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+    };
+  }, [pathname]);
   const scrollAnimRef = useRef(0);
   const leaveTimerRef = useRef(undefined);
 
@@ -107,6 +132,10 @@ export default function RulerScrollbar() {
         scrollAnimRef.current = 0;
       }
 
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetY, { immediate: durationSec <= 0.15, duration: durationSec });
+        return;
+      }
       if (reduceMotion || durationSec <= 0.15) {
         window.scrollTo({ top: targetY, behavior: "instant" });
         return;
@@ -170,10 +199,15 @@ export default function RulerScrollbar() {
     const markerPx = Math.round(PAD + progress * usableH);
     const pct = Math.round(progress * 100);
 
-    if (markerPx !== m.markerPx || pct !== m.pct) {
+    if (markerPx !== m.markerPx) {
       m.markerPx = markerPx;
+      markerRef.current.style.transform = `translate3d(0, ${markerPx}px, 0)`;
+      if (isHome) setScrollProgress(progress);
+    }
+    if (pct !== m.pct) {
       m.pct = pct;
-      setScrollProgress(progress);
+      railRef.current.setAttribute("aria-valuenow", String(pct));
+      percentRef.current.textContent = String(pct).padStart(3, "0") + "%";
     }
 
     if (isHome) {
@@ -311,7 +345,7 @@ export default function RulerScrollbar() {
 
   const railH = Math.max(240, winHeight - 80);
   const usableH = Math.max(1, railH - PAD * 2);
-  const markerY = PAD + scrollProgress * usableH;
+
 
   return (
     <div className="hidden lg:block select-none">
@@ -459,7 +493,7 @@ export default function RulerScrollbar() {
         aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(scrollProgress * 100)}
+        aria-valuenow="0"
         aria-label="Page navigation ruler"
         style={{ top: "4.5rem", height: "calc(100svh - 5rem)", width: "56px" }}
         className="fixed right-0 z-40 cursor-crosshair overflow-hidden pointer-events-auto select-none"
@@ -483,7 +517,7 @@ export default function RulerScrollbar() {
         {/* Scroll position marker line + live tabular percentage */}
         <div
           aria-hidden="true"
-          style={{ transform: `translate3d(0, ${Math.round(markerY)}px, 0)` }}
+          ref={markerRef}
           className="absolute inset-x-0 top-0 -translate-y-1/2 pointer-events-none flex items-center justify-end"
         >
           <span
@@ -498,7 +532,7 @@ export default function RulerScrollbar() {
                 : "text-bright-purple/80 bg-black/75 border-bright-purple/25 opacity-80"
             }`}
           >
-            {Math.round(scrollProgress * 100).toString().padStart(3, "0")}%
+            <span ref={percentRef} />
           </span>
         </div>
 

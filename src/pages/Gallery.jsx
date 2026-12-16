@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Maximize2 } from "lucide-react";
+import { Grid2X2, Orbit } from "lucide-react";
 import { getPublicUrl } from "../lib/imageFetch";
 import { LazyImage } from "../components/LazyImage";
 import GalleryLightbox from "../components/GalleryLightbox";
-import CategoryFilter from "../components/CategoryFilter";
+import DomeGallery from "../components/DomeGallery";
 import PageHeader from "../components/PageHeader";
-import { AsciiGallerySkeleton, AsciiReveal } from "../components/AsciiSkeletons";
+import { AsciiGallerySkeleton } from "../components/AsciiSkeletons";
 import { fetchGallery } from "../lib/dataService";
 
-const ALL_CATEGORY = "Show all";
+const ALL_CATEGORY = "All";
 const PREFERRED_CATEGORIES = ["Photos", "Sketches", "3D Renders"];
-const MASONRY_CLASS = "w-full columns-1 gap-3 pb-28 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5";
-const FINE_POINTER_HOVER = "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100";
+const MASONRY_CLASS = "columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4";
 
 const isDirectUrl = (path) => /^(https?:\/\/|\/)/.test(path);
 
@@ -31,7 +30,7 @@ export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [galleryItems, setGalleryItems] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [sphere, setSphere] = useState(true);
   const [reloadToken, setReloadToken] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -54,7 +53,6 @@ export default function Gallery() {
           impact: "Gallery cannot display frames",
           solution: "Check Supabase connection and the gallery table",
         });
-        setErrorMessage(error.message);
         setStatus("error");
       });
 
@@ -88,96 +86,91 @@ export default function Gallery() {
     [galleryItems, activeCategory],
   );
 
+  const domeImages = useMemo(
+    () =>
+      filteredItems.map((item) => ({
+        src: item.publicUrl,
+        alt: item.title || "Gallery frame",
+      })),
+    [filteredItems],
+  );
+
   const selectCategory = (category) => {
     setLightboxIndex(null);
     setActiveCategory(category);
   };
 
+  const hasImages = status === "ready" && galleryItems.length > 0;
+  const orbiting = hasImages && sphere;
+
   return (
-    <section className="z-10 flex min-h-screen w-full flex-col items-center justify-start tabular-nums">
-      <div className="z-10 w-full px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
-        <PageHeader
-          align="left"
-          eyebrow="Visual Archive // Optics & 3D"
-          title="My Gallery"
-          meta={status === "loading" ? "SCANNING ARCHIVE" : `${galleryItems.length} ARCHIVED FRAMES`}
-        />
-
-        {status === "ready" && categories.length > 1 && (
-          <CategoryFilter
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelect={selectCategory}
-            counts={counts}
-            layoutId="gallery-category-pill"
-            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[95vw] -translate-x-1/2"
-          />
-        )}
-
-        {status === "error" ? (
-          <div
-            role="alert"
-            className="mx-auto mt-10 flex max-w-lg flex-col items-center gap-4 border border-white/10 bg-[#0c0c10]/70 p-8 text-center"
-          >
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-bright-purple">
-              Signal Lost // Archive Unreachable
-            </p>
-            <p className="font-body text-sm text-[#EAEAEA]/65">{errorMessage}</p>
-            <button type="button" onClick={retry} className="btn-bracket btn-bracket--ghost cursor-target">
-              <span className="btn-bracket-corner" />
-              Retry
-            </button>
-          </div>
-        ) : (
-          <>
-            <AsciiReveal loading={status === "loading"} preset="decode" duration="fast">
-              {status === "loading" ? (
-                <AsciiGallerySkeleton className={MASONRY_CLASS} />
-              ) : (
-              <div className={MASONRY_CLASS}>
-            {filteredItems.length === 0 && (
-              <p className="py-16 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[#EAEAEA]/50">
-                No frames in this category
-              </p>
-            )}
-
-            {filteredItems.map((item, index) => (
-                <button
-                  key={item.id ?? `${item.title}-${index}`}
-                  type="button"
-                  onClick={() => setLightboxIndex(index)}
-                  aria-label={`Open ${item.title || "image"} in viewer`}
-                  className="group cursor-target relative mb-3 block w-full break-inside-avoid overflow-hidden border border-white/10 text-left active:scale-[0.97] transition-[transform,border-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-purple [@media(hover:hover)_and_(pointer:fine)]:hover:border-bright-purple/50"
-                >
-                  <LazyImage src={item.publicUrl} alt={item.title || ""} />
-                  <div
-                    className={`pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-t from-black/80 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-300 group-focus-visible:opacity-100 ${FINE_POINTER_HOVER}`}
-                  >
-                    <div className="flex items-end justify-between gap-3">
-                      <div className="flex min-w-0 flex-col items-start gap-1.5">
-                        {item.title && (
-                          <span className="truncate font-sub-head text-sm font-semibold text-[#EAEAEA]">
-                            {item.title}
-                          </span>
-                        )}
-                        {categoriesOf(item)[0] && (
-                          <span className="border-l border-bright-purple bg-black/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-bright-purple/90">
-                            {categoriesOf(item)[0]}
-                          </span>
-                        )}
-                      </div>
-                      <Maximize2 className="size-4 shrink-0 text-[#EAEAEA]/80" aria-hidden="true" />
-                    </div>
-                  </div>
-                </button>
-              ))}
+    <section className="archive-page gallery-page">
+      <div className={orbiting ? "grid min-h-[95svh] items-center gap-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}>
+        <div className={orbiting ? "gallery-intro" : ""}>
+          <PageHeader archive eyebrow="Photography & digital art" title="My Gallery" />
+          {hasImages && (
+            <>
+              <div role="group" aria-label="Gallery view" className="mb-8 flex items-center gap-7 font-body text-base font-semibold">
+                {[[true, Orbit, "Orbit"], [false, Grid2X2, "Grid"]].map(([value, Icon, label]) => (
+                  <button key={label} type="button" aria-pressed={sphere === value} onClick={() => setSphere(value)}
+                    className="cursor-target flex items-center gap-2 border-b border-transparent py-2 text-white/55 hover:text-white aria-pressed:border-bright-purple aria-pressed:text-white">
+                    <Icon className="size-4" />{label}
+                  </button>
+                ))}
               </div>
+              {categories.length > 1 && (
+                <div role="group" aria-label="Gallery categories" className={`flex flex-wrap gap-x-6 gap-y-2 ${orbiting ? "lg:flex-col lg:items-start" : "mb-10"}`}>
+                  {categories.map((category) => (
+                    <button key={category} type="button" onClick={() => selectCategory(category)} aria-pressed={activeCategory === category}
+                      className="cursor-target flex items-baseline gap-2 py-1.5 font-body text-sm font-medium text-white/60 hover:text-white aria-pressed:text-bright-purple lg:text-base">
+                      {category}
+                      <span className="font-mono text-xs tabular-nums opacity-70">{counts[category]}</span>
+                    </button>
+                  ))}
+                </div>
               )}
-            </AsciiReveal>
-          </>
+            </>
+          )}
+        </div>
+        {status === "loading" && <AsciiGallerySkeleton className={MASONRY_CLASS} />}
+        {status === "error" && (
+          <div role="alert" className="flex items-center gap-6 font-body">
+            <p>Couldn’t load the gallery.</p>
+            <button type="button" onClick={retry} className="cursor-target text-bright-purple underline">Retry</button>
+          </div>
+        )}
+        {status === "ready" && !hasImages && <p className="font-body text-white/60">No images yet.</p>}
+        {orbiting && (
+          <div className="relative h-[74svh] min-h-[520px] w-full lg:h-[calc(100svh-8rem)]">
+            <DomeGallery
+              key={activeCategory}
+              images={domeImages}
+              overlayBlurColor="#000000"
+              grayscale={false}
+              imageBorderRadius="0px"
+              openedImageBorderRadius="0px"
+              fit={0.62}
+              minRadius={420}
+            />
+          </div>
+        )}
+        {hasImages && !sphere && (
+          <div className={MASONRY_CLASS}>
+            {filteredItems.map((item, index) => (
+              <button
+                key={item.id ?? item.publicUrl}
+                type="button"
+                onClick={() => setLightboxIndex(index)}
+                aria-label={`Open ${item.title || "image"} in viewer`}
+                className="group cursor-target relative mb-5 block w-full break-inside-avoid text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-purple"
+              >
+                <LazyImage src={item.publicUrl} alt={item.title || ""} />
+                {item.title && <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent p-4 pt-10 font-body text-sm opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{item.title}</span>}
+              </button>
+            ))}
+          </div>
         )}
       </div>
-
       <AnimatePresence>
         {lightboxIndex !== null && (
           <GalleryLightbox

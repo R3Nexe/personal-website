@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -11,9 +11,7 @@ import { Navbar } from "./components/Navbar";
 import Loader from "./components/Loader";
 import HudChrome from "./components/HudChrome";
 import TargetCursor from "./components/TargetCursor";
-import GradualBlur from "./components/GradualBlur";
 import CosmicCanvas from "./components/CosmicCanvas";
-import Footer from "./components/Footer";
 import RulerScrollbar from "./components/RulerScrollbar";
 import BlackHoleTransition from "./components/BlackHoleTransition";
 import ToastViewport from "./components/ToastViewport";
@@ -31,36 +29,22 @@ import { AsciiPageSkeleton } from "./components/AsciiSkeletons";
 
 const Admin = lazy(() => import("./pages/Admin"));
 
-// Site-wide scroll edge: content dissolves into the void at the bottom of the
-// viewport as it scrolls past — the Event Horizon read applied to scrolling
-// itself. Yields on /gallery (bottom-fixed filter bar) and /admin.
-const ScrollEdgeBlur = ({ isLoading }) => {
-  const { pathname } = useLocation();
-  const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/crm");
-  if (isLoading || isAdminRoute || pathname === "/gallery") return null;
-  return (
-    <GradualBlur
-      target="page"
-      position="bottom"
-      height="6.5rem"
-      strength={2}
-      divCount={6}
-      curve="bezier"
-      exponential
-      opacity={1}
-      style={{ zIndex: 20 }}
-    />
-  );
-};
-
 const AppShell = ({ isLoading, setIsLoading }) => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/crm");
   const isHomeRoute = pathname === "/";
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+  useLayoutEffect(() => {
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      // An invalid escape can still be part of a literal element ID.
+    }
+    const target = id && document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("admin-native-scroll", isAdminRoute);
@@ -90,7 +74,7 @@ const AppShell = ({ isLoading, setIsLoading }) => {
           cursorColorOnTarget="#9A70F5"
         />
       )}
-      {!isAdminRoute && !isHomeRoute && <CosmicCanvas showSingularity={true} />}
+      {!isAdminRoute && !isHomeRoute && <CosmicCanvas showSingularity={pathname !== "/gallery"} />}
 
       <main>
         {!isAdminRoute && <Navbar />}
@@ -110,10 +94,11 @@ const AppShell = ({ isLoading, setIsLoading }) => {
           />
           <Route path="/crm" element={<Navigate to="/admin" replace />} />
         </Routes>
-        {!isAdminRoute && <Footer />}
       </main>
 
-      <ScrollEdgeBlur isLoading={isLoading} />
+      {!isLoading && !isAdminRoute && pathname !== "/gallery" && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-16 bg-linear-to-t from-black/85 to-transparent" />
+      )}
       <ToastViewport />
     </>
   );

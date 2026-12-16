@@ -1,3 +1,5 @@
+const localIcon = (name) => `${import.meta.env.BASE_URL}tech/${name}.svg`;
+
 export const EXPANDED_TECH_STACK = [
   // Languages
   {
@@ -5,7 +7,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Python",
     short: "PY",
     type: "language",
-    icon: "icons/python.svg",
+    icon: localIcon("python"),
     desc: "Machine learning, computer vision, RAG pipelines, and backend automation.",
   },
   {
@@ -13,7 +15,7 @@ export const EXPANDED_TECH_STACK = [
     name: "TypeScript",
     short: "TS",
     type: "language",
-    icon: "",
+    icon: localIcon("typescript-icon"),
     desc: "Type-safe application logic across Next.js, React Native, and shared domain cores.",
   },
   {
@@ -21,7 +23,7 @@ export const EXPANDED_TECH_STACK = [
     name: "JavaScript",
     short: "JS",
     type: "language",
-    icon: "icons/javascript.svg",
+    icon: localIcon("javascript"),
     desc: "Interactive web interfaces, canvas physics, and browser tooling.",
   },
   {
@@ -29,7 +31,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Java",
     short: "JV",
     type: "language",
-    icon: "icons/java.svg",
+    icon: localIcon("java"),
     desc: "Object-oriented systems programming and core computer science fundamentals.",
   },
   {
@@ -37,7 +39,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Kotlin",
     short: "KT",
     type: "language",
-    icon: "",
+    icon: localIcon("kotlin-icon"),
     desc: "Native Android and Wear OS companion development for HEWN.",
   },
   {
@@ -45,7 +47,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Rust",
     short: "RS",
     type: "language",
-    icon: "",
+    icon: localIcon("rust"),
     desc: "High-throughput systems utilities and disk analysis tooling (diskmap).",
   },
   {
@@ -53,7 +55,7 @@ export const EXPANDED_TECH_STACK = [
     name: "SQL",
     short: "SQL",
     type: "language",
-    icon: "",
+    icon: localIcon("file-type-sql"),
     desc: "Relational modeling, RLS policies, and local-first query optimization.",
   },
   {
@@ -61,7 +63,7 @@ export const EXPANDED_TECH_STACK = [
     name: "HTML5",
     short: "HTM",
     type: "language",
-    icon: "icons/html5.svg",
+    icon: localIcon("html-5"),
     desc: "Semantic accessible document structure across web apps.",
   },
   {
@@ -69,7 +71,7 @@ export const EXPANDED_TECH_STACK = [
     name: "CSS3",
     short: "CSS",
     type: "language",
-    icon: "icons/css3.svg",
+    icon: localIcon("css-3"),
     desc: "Modern layout primitives, custom animations, and responsive optical styling.",
   },
 
@@ -79,7 +81,7 @@ export const EXPANDED_TECH_STACK = [
     name: "React",
     short: "RCT",
     type: "library",
-    icon: "icons/react.svg",
+    icon: localIcon("react"),
     desc: "Declarative component architecture powering web portfolios and dashboards.",
   },
   {
@@ -87,7 +89,7 @@ export const EXPANDED_TECH_STACK = [
     name: "React Native",
     short: "RN",
     type: "library",
-    icon: "icons/react.svg",
+    icon: localIcon("react"),
     desc: "Native mobile UI and 60fps gesture pipelines behind HEWN.",
   },
   {
@@ -95,7 +97,7 @@ export const EXPANDED_TECH_STACK = [
     name: "PyTorch",
     short: "PT",
     type: "library",
-    icon: "icons/pytorch.svg",
+    icon: localIcon("pytorch-icon"),
     desc: "Neural network training, transfer learning, and vision model experimentation.",
   },
   {
@@ -103,7 +105,7 @@ export const EXPANDED_TECH_STACK = [
     name: "MediaPipe",
     short: "MP",
     type: "library",
-    icon: "",
+    icon: localIcon("mediapipe"),
     desc: "Real-time hand tracking, pose landmarks, and face detection inference.",
   },
   {
@@ -111,7 +113,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Three.js",
     short: "3JS",
     type: "library",
-    icon: "",
+    icon: localIcon("threejs"),
     desc: "Interactive 3D scenes, React Three Fiber viewports, and WebGL shaders.",
   },
   {
@@ -119,7 +121,7 @@ export const EXPANDED_TECH_STACK = [
     name: "GSAP",
     short: "GSP",
     type: "library",
-    icon: "",
+    icon: localIcon("gsap-dark"),
     desc: "Precision cursor choreography, scroll triggers, and timeline motion.",
   },
   {
@@ -127,7 +129,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Framer Motion",
     short: "FM",
     type: "library",
-    icon: "",
+    icon: localIcon("framermotion"),
     desc: "Spring physics, shared layout indicators, and reduced-motion-safe reveals.",
   },
   {
@@ -135,7 +137,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Pandas",
     short: "PD",
     type: "library",
-    icon: "icons/pandas.svg",
+    icon: localIcon("pandas-icon"),
     desc: "Dataset cleaning, exploratory telemetry, and ML feature preprocessing.",
   },
   {
@@ -143,7 +145,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Drizzle ORM",
     short: "DRZ",
     type: "library",
-    icon: "",
+    icon: localIcon("drizzle-orm-icon"),
     desc: "Type-safe schema migrations and local SQLite persistence in HEWN.",
   },
   {
@@ -151,7 +153,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Zustand",
     short: "ZST",
     type: "library",
-    icon: "",
+    icon: localIcon("zustand"),
     desc: "Lean client state stores across mobile workout and web planning flows.",
   },
   {
@@ -159,7 +161,7 @@ export const EXPANDED_TECH_STACK = [
     name: "LanceDB",
     short: "LDB",
     type: "library",
-    icon: "",
+    icon: localIcon("lancedb-icon"),
     desc: "Local vector indexing and hybrid semantic retrieval for Code RAG.",
   },
 
@@ -169,7 +171,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Next.js",
     short: "NX",
     type: "framework",
-    icon: "",
+    icon: localIcon("nextjs-icon"),
     desc: "App Router web apps, macrocycle planners, and edge API endpoints.",
   },
   {
@@ -177,7 +179,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Expo",
     short: "EXP",
     type: "framework",
-    icon: "",
+    icon: localIcon("expo-icon"),
     desc: "Native Android builds, EAS OTA updates, and Wear integration for HEWN.",
   },
   {
@@ -185,7 +187,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Wear OS / Compose",
     short: "WOS",
     type: "framework",
-    icon: "",
+    icon: localIcon("wearos"),
     desc: "Jetpack Compose wrist companion app syncing live gym sets with HEWN.",
   },
   {
@@ -193,7 +195,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Tailwind CSS",
     short: "TW",
     type: "framework",
-    icon: "icons/tailwind.svg",
+    icon: localIcon("tailwindcss-icon"),
     desc: "Token-driven utility styling across dark-mode and editorial interfaces.",
   },
   {
@@ -201,7 +203,7 @@ export const EXPANDED_TECH_STACK = [
     name: "NativeWind",
     short: "NW",
     type: "framework",
-    icon: "",
+    icon: localIcon("nativewind"),
     desc: "Utility styling unified between HEWN mobile screens and web.",
   },
   {
@@ -209,7 +211,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Node.js",
     short: "NOD",
     type: "framework",
-    icon: "icons/nodejs.svg",
+    icon: localIcon("nodejs-icon"),
     desc: "Server runtimes, build tooling, CLI automations, and API scripts.",
   },
   {
@@ -217,7 +219,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Vite",
     short: "VT",
     type: "framework",
-    icon: "",
+    icon: localIcon("vite-icon-dark"),
     desc: "Fast ESM bundling, route chunk splitting, and rapid local dev servers.",
   },
   {
@@ -225,7 +227,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Supabase",
     short: "SB",
     type: "framework",
-    icon: "",
+    icon: localIcon("supabase-icon"),
     desc: "Postgres databases, Auth, RLS policies, and Storage backing site & app sync.",
   },
   {
@@ -233,7 +235,7 @@ export const EXPANDED_TECH_STACK = [
     name: "SQLite",
     short: "SQLT",
     type: "framework",
-    icon: "",
+    icon: localIcon("sqlite"),
     desc: "Offline-first on-device storage with deterministic sync for HEWN.",
   },
   {
@@ -241,7 +243,7 @@ export const EXPANDED_TECH_STACK = [
     name: "PostgreSQL",
     short: "PG",
     type: "framework",
-    icon: "",
+    icon: localIcon("postgresql"),
     desc: "Primary relational data store with row-level security and JSON/array types.",
   },
   {
@@ -249,7 +251,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Playwright",
     short: "PW",
     type: "framework",
-    icon: "",
+    icon: localIcon("playwright"),
     desc: "Automated end-to-end browser verification and layout shift audits.",
   },
   {
@@ -257,7 +259,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Vitest",
     short: "VIT",
     type: "framework",
-    icon: "",
+    icon: localIcon("vitest"),
     desc: "Fast unit and domain test suites for web and sync engines.",
   },
 
@@ -267,7 +269,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Google Search Console",
     short: "GSC",
     type: "software",
-    icon: "",
+    icon: localIcon("google-search-console"),
     desc: "Search indexing diagnostics, sitemap coverage, and Core Web Vitals tracking.",
   },
   {
@@ -275,7 +277,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Google Play Console",
     short: "GPC",
     type: "software",
-    icon: "",
+    icon: localIcon("google-play-console-icon"),
     desc: "Release tracks, closed testing rollouts, and crash vitals for HEWN Android.",
   },
   {
@@ -283,7 +285,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Cloudflare Pages",
     short: "CF",
     type: "software",
-    icon: "",
+    icon: localIcon("cloudflarepages"),
     desc: "Global static edge hosting and zero-cold-start deployments.",
   },
   {
@@ -291,7 +293,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Vercel",
     short: "VRC",
     type: "software",
-    icon: "",
+    icon: localIcon("vercel-icon"),
     desc: "Production edge deployments and preview environments for React & Next apps.",
   },
   {
@@ -299,7 +301,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Sentry",
     short: "SNT",
     type: "software",
-    icon: "",
+    icon: localIcon("sentry-icon"),
     desc: "Crash diagnostics and stack-trace telemetry across native and web clients.",
   },
   {
@@ -307,7 +309,7 @@ export const EXPANDED_TECH_STACK = [
     name: "PostHog",
     short: "PHG",
     type: "software",
-    icon: "",
+    icon: localIcon("posthog-icon"),
     desc: "Privacy-conscious product analytics and session event tracking.",
   },
   {
@@ -315,7 +317,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Blender",
     short: "BLD",
     type: "software",
-    icon: "icons/blender.svg",
+    icon: localIcon("blender"),
     desc: "3D space scenes, hard-surface modeling, and procedural shader renders.",
   },
   {
@@ -323,7 +325,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Figma",
     short: "FIG",
     type: "software",
-    icon: "icons/figma.svg",
+    icon: localIcon("figma"),
     desc: "Interface architecture, typographic scales, and high-contrast design mockups.",
   },
   {
@@ -331,7 +333,7 @@ export const EXPANDED_TECH_STACK = [
     name: "VS Code",
     short: "VSC",
     type: "software",
-    icon: "icons/vscode.svg",
+    icon: localIcon("visual-studio-code"),
     desc: "Primary code editor for full-stack TypeScript, Python, and shader work.",
   },
   {
@@ -339,7 +341,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Jupyter Notebooks",
     short: "JUP",
     type: "software",
-    icon: "icons/jupyter.svg",
+    icon: localIcon("jupyter"),
     desc: "Interactive ML prototyping, model evaluation, and visual telemetry.",
   },
   {
@@ -347,7 +349,7 @@ export const EXPANDED_TECH_STACK = [
     name: "Android Studio",
     short: "AS",
     type: "software",
-    icon: "",
+    icon: localIcon("androidstudio"),
     desc: "Native Android/Wear OS profiling, APK inspection, and emulator debugging.",
   },
   {
@@ -355,10 +357,12 @@ export const EXPANDED_TECH_STACK = [
     name: "Git",
     short: "GIT",
     type: "software",
-    icon: "",
+    icon: localIcon("git-icon"),
     desc: "Distributed version control, worktree workflows, and CI automation.",
   },
 ];
+
+const brandIcons = new Map(EXPANDED_TECH_STACK.map((tech) => [tech.name.toLowerCase(), tech.icon]));
 
 export function mergeTechStack(remoteItems = []) {
   const seen = new Set();
@@ -368,7 +372,8 @@ export function mergeTechStack(remoteItems = []) {
     const key = String(item?.name || "").trim().toLowerCase();
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    merged.push(item);
+    const fallbackIcon = brandIcons.get(key);
+    merged.push({ ...item, icon: item.icon?.trim() || fallbackIcon, fallbackIcon });
   }
 
   for (const fallback of EXPANDED_TECH_STACK) {

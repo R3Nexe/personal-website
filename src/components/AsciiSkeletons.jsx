@@ -120,7 +120,15 @@ export function AsciiPageSkeleton({ label = "Loading page" }) {
   );
 }
 
-export function AsciiFilterSkeleton({ withSearch = true, label = "Loading filters", className = "" }) {
+export function AsciiFilterSkeleton({ withSearch = true, label = "Loading filters", className = "", archive = false }) {
+  if (archive) {
+    return (
+      <div role="status" aria-label={label} className="flex h-11 items-center justify-between gap-8 text-xs">
+        <AsciiSkeleton variant="dither" width="45%" height={18} seed={3} />
+        <AsciiSkeleton variant="scan" width="min(38%, 14rem)" height={18} seed={11} />
+      </div>
+    );
+  }
   return (
     <div
       role="status"

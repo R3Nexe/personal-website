@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { ArrowUpRight, Check, Copy, Github } from "lucide-react";
 
 import CategoryFilter from "../components/CategoryFilter";
 import PageHeader from "../components/PageHeader";
-import { AsciiReveal, AsciiToolsSkeleton } from "../components/AsciiSkeletons";
 import { publicUrl } from "../lib/assets";
 import { fetchTools } from "../lib/dataService";
 
@@ -27,13 +26,10 @@ const logToolsError = (context, error, additionalInfo = {}) => {
 const FEATURED_TOOL = {
   id: "builtin-vibe-code-hardening-skills",
   title: "Vibe-Code Hardening Skills",
-  desc: "Open-source agent skills that catch vulnerabilities, compliance gaps, performance bottlenecks and architectural traps in vibe-coded apps before they ship.",
-  status: "Live",
+  desc: "Agent skills for reviewing security, compliance, performance and architecture before you ship.",
   categories: ["AI / Agent Skills", "Security", "Open Source"],
-  tags: ["vibe-code-security", "vibe-code-compliance", "vibe-code-perf", "vibe-code-principles"],
   install: "npx skills add R3Nexe/vibe-code-checklist",
   repo_link: "https://github.com/R3Nexe/vibe-code-checklist",
-  repoLabel: "View Repo",
 };
 
 const canonicalRepo = (link) =>
@@ -217,82 +213,44 @@ const resolveIcon = (icon) => {
   return icon.length <= 4 ? { type: "glyph", text: icon } : null;
 };
 
-const statusTone = (status) => {
-  const normalized = String(status ?? "").toLowerCase();
-  if (normalized === "live") return "bg-green";
-  if (normalized === "beta" || normalized === "experiment" || normalized === "experimental") {
-    return "bg-bright-purple";
-  }
-  return "bg-white/30";
-};
-
-function PillGroup({ label, options, value, onChange, size = "sm" }) {
-  const sizing = size === "lg" ? "px-5 py-2 text-sm" : "px-3 py-1.5 text-xs";
+function PillGroup({ label, options, value, onChange }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {options.map((option) => {
-        const isActive = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={isActive}
-            onClick={() => onChange(option.value)}
-            className={`cursor-target rounded-full border font-mono font-medium tabular-nums uppercase tracking-[0.06em] transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.97] ${sizing} ${
-              isActive
-                ? "border-bright-purple bg-bright-purple text-white"
-                : "border-white/15 text-white/70 hover:border-white/40 hover:text-white"
-            }`}
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+          className="cursor-target rounded-md border border-white/15 bg-black/50 px-3 py-2 font-body text-sm font-medium tabular-nums text-white/75 transition-colors hover:border-white/40 aria-pressed:border-bright-purple/75 aria-pressed:bg-bright-purple/15 aria-pressed:text-white"
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }
 
 function Field({ label, readout, children }) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{label}</span>
-        {readout && <span className="font-mono text-sm tabular-nums text-white">{readout}</span>}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3 font-body text-base font-semibold">
+        <span>{label}</span>
+        {readout && <span className="font-mono text-sm tabular-nums text-bright-purple">{readout}</span>}
       </div>
       {children}
     </div>
   );
 }
 
-function Stat({ label, value, unit, tone = "text-white", note }) {
+function Stat({ label, value, unit, note }) {
   return (
-    <div className="flex min-h-[5.5rem] flex-col gap-1 border-t border-white/10 pt-3">
-      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{label}</span>
-      <span className={`font-head text-xl leading-tight tabular-nums ${tone}`}>
-        {value}
-        {unit && <span className="ml-1.5 font-mono text-xs tabular-nums text-white/55">{unit}</span>}
+    <div className="flex flex-col gap-1">
+      <span className="font-body text-sm text-white/65">{label}</span>
+      <span className="font-body text-xl font-semibold leading-tight tabular-nums text-white">
+        {value}{unit && <span className="ms-1.5 text-base">{unit}</span>}
       </span>
-      {note && <span className="font-body text-xs tabular-nums text-white/50">{note}</span>}
-    </div>
-  );
-}
-
-function LabPanel({ children }) {
-  return (
-    <div className="group relative border border-white/10 bg-black/60 p-6">
-      <span className="card-target card-target--tl" />
-      <span className="card-target card-target--br" />
-      {children}
-    </div>
-  );
-}
-
-function SectionHeading({ index, title, note }) {
-  return (
-    <div className="mb-8 flex flex-col gap-1.5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bright-purple/80">{index}</p>
-      <h2 className="font-head text-xl text-white md:text-2xl">{title}</h2>
-      {note && <p className="max-w-xl font-body text-sm text-white/60">{note}</p>}
+      {note && <span className="font-body text-sm text-white/60">{note}</span>}
     </div>
   );
 }
@@ -307,9 +265,8 @@ function VramEstimator() {
   const estimate = estimateVram({ paramsB, precision, contextTokens, batch });
 
   return (
-    <div className="grid flex-1 gap-8 lg:grid-cols-2">
-      <LabPanel>
-        <div className="flex flex-col gap-6">
+    <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-[8vw]">
+        <div className="flex min-w-0 flex-col gap-7">
           <Field label="Parameters" readout={`${paramsB}B`}>
             <input
               type="range"
@@ -322,7 +279,7 @@ function VramEstimator() {
             />
             <PillGroup label="Common model sizes" options={PARAM_PRESETS} value={paramsB} onChange={setParamsB} />
           </Field>
-          <Field label="Precision / Quantization">
+          <Field label="Precision">
             <PillGroup
               label="Precision"
               options={PRECISIONS}
@@ -330,36 +287,34 @@ function VramEstimator() {
               onChange={setPrecisionKey}
             />
           </Field>
-          <Field label="Context Length">
+          <Field label="Context length">
             <PillGroup label="Context length" options={CONTEXTS} value={contextTokens} onChange={setContextTokens} />
           </Field>
-          <Field label="Batch Size">
+          <Field label="Batch size">
             <PillGroup label="Batch size" options={BATCHES} value={batch} onChange={setBatch} />
           </Field>
         </div>
-      </LabPanel>
-      <LabPanel>
-        <div className="flex flex-col gap-5" aria-live="polite">
-          <Stat label="Model Weights" value={formatGigabytes(estimate.weightsGB)} unit="GB" />
-          <Stat label="KV Cache + Activation Overhead" value={formatGigabytes(estimate.overheadGB)} unit="GB" />
-          <Stat
-            label="Total VRAM"
-            value={formatGigabytes(estimate.totalGB)}
-            unit="GB"
-            tone="text-green"
-          />
-          <Stat
-            label="Hardware Recommendation"
-            value={estimate.hardware.name}
-            note={estimate.hardware.detail}
-          />
-          <p className="border-t border-white/10 pt-3 font-body text-xs leading-relaxed text-white/50">
-            Weights = parameters × bytes per weight (Q4_K_M ≈ 4.85 bits). KV cache assumes a Llama-3 style
-            GQA layout with 8 KV heads and a 16-bit cache. Overhead adds {RUNTIME_BASE_GB} GB runtime
-            plus {ACTIVATION_FRACTION * 100}% of weights for activations. Estimates, not benchmarks.
-          </p>
+        <div className="flex flex-col gap-7 border-t border-white/15 pt-7 lg:border-s lg:border-t-0 lg:ps-12 lg:pt-0" aria-live="polite">
+          <div>
+            <p className="font-body text-base text-white/75">Estimated VRAM</p>
+            <p className="mt-2 font-head text-4xl tabular-nums text-green md:text-5xl">
+              {formatGigabytes(estimate.totalGB)} <span className="text-2xl">GB</span>
+            </p>
+          </div>
+          <Stat label="Suggested hardware" value={estimate.hardware.name} note={estimate.hardware.detail} />
+          <div className="grid grid-cols-2 gap-5 border-t border-white/10 pt-6">
+            <Stat label="Model weights" value={formatGigabytes(estimate.weightsGB)} unit="GB" />
+            <Stat label="Cache and overhead" value={formatGigabytes(estimate.overheadGB)} unit="GB" />
+          </div>
+          <details className="font-body text-sm leading-relaxed text-white/65">
+            <summary className="cursor-pointer text-white/80">How this is estimated</summary>
+            <p className="mt-3 max-w-prose">
+              Weights use the selected precision. The cache assumes a Llama-style model with eight KV heads and
+              a 16-bit cache, or 32-bit for FP32. The estimate adds {RUNTIME_BASE_GB} GB for the runtime
+              and {ACTIVATION_FRACTION * 100}% of the model weight size for activations.
+            </p>
+          </details>
         </div>
-      </LabPanel>
     </div>
   );
 }
@@ -468,10 +423,9 @@ function SchwarzschildLab({ reduceMotion }) {
   const absorbsCmb = hole.hawkingTemperature < CMB_TEMPERATURE_K;
 
   return (
-    <div className="grid flex-1 gap-8 lg:grid-cols-2">
-      <LabPanel>
-        <div className="flex flex-col gap-6">
-          <Field label="Mass Preset">
+    <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-[8vw]">
+        <div className="flex min-w-0 flex-col gap-7">
+          <Field label="Mass preset">
             <PillGroup
               label="Mass presets"
               options={BLACK_HOLE_PRESETS}
@@ -490,64 +444,62 @@ function SchwarzschildLab({ reduceMotion }) {
               aria-label="Black hole mass, logarithmic, in solar masses"
               className="cursor-target w-full accent-bright-purple"
             />
-            <span className="font-mono text-[10px] tabular-nums text-white/45">
+            <span className="font-mono text-xs tabular-nums text-white/60">
               {formatScientific(hole.massKg)} kg · logarithmic scale
             </span>
           </Field>
           <div className="grid gap-5 sm:grid-cols-2" aria-live="polite">
-            <Stat label="Schwarzschild Radius" value={formatDistance(hole.schwarzschildRadius)} note="rs = 2GM / c²" />
-            <Stat label="Photon Sphere" value={formatDistance(hole.photonSphere)} note="1.5 rs" />
+            <Stat label="Schwarzschild radius" value={formatDistance(hole.schwarzschildRadius)} note="rs = 2GM / c²" />
+            <Stat label="Photon sphere" value={formatDistance(hole.photonSphere)} note="1.5 rs" />
             <Stat label="ISCO" value={formatDistance(hole.isco)} note="3 rs" />
             <Stat
-              label="Surface Gravity"
+              label="Surface gravity"
               value={formatScientific(hole.surfaceGravity)}
               unit="m/s²"
               note="κ = c⁴ / 4GM"
             />
             <Stat
-              label="Hawking Temperature"
+              label="Hawking temperature"
               value={formatScientific(hole.hawkingTemperature)}
               unit="K"
               note={absorbsCmb ? "Below the 2.725 K CMB: net absorber" : "Above the 2.725 K CMB: net emitter"}
             />
           </div>
         </div>
-      </LabPanel>
-      <LabPanel>
-        <HorizonDiagram logMass={logMass} reduceMotion={reduceMotion} />
-        <ul className="mt-4 flex flex-col gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/60">
-          <li>Solid purple — event horizon, rs</li>
-          <li>Dashed — photon sphere, 1.5 rs</li>
-          <li>Outer ring — ISCO, 3 rs</li>
-          <li className="normal-case tracking-normal text-white/45">
-            Ring ratios are exact. Absolute size is log-compressed so every mass fits the frame.
-          </li>
-        </ul>
-      </LabPanel>
+        <figure className="flex flex-col items-center">
+          <HorizonDiagram logMass={logMass} reduceMotion={reduceMotion} />
+          <figcaption className="max-w-sm text-center font-body text-sm leading-relaxed text-white/65">
+            From the center out, the rings mark the event horizon, photon sphere and innermost stable circular orbit.
+          </figcaption>
+        </figure>
     </div>
   );
 }
 
-const LAB_TABS = [
-  { label: "LLM VRAM Estimator", value: "vram" },
-  { label: "Black Hole Schwarzschild Lab", value: "blackhole" },
-];
+const LAB_TABS = ["LLM memory", "Black hole radius"];
 
 function ComputeLab({ reduceMotion }) {
-  const [activeTab, setActiveTab] = useState("vram");
+  const [activeTab, setActiveTab] = useState(LAB_TABS[0]);
   return (
-    <div className="flex flex-col gap-8">
-      <PillGroup label="Lab tool" options={LAB_TABS} value={activeTab} onChange={setActiveTab} size="lg" />
-      <motion.div
-        key={activeTab}
-        className="flex min-h-[34rem] lg:min-h-[38rem] flex-col"
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-        animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-        transition={{ duration: 0.25, ease: EASE_OUT }}
-      >
-        {activeTab === "vram" ? <VramEstimator /> : <SchwarzschildLab reduceMotion={reduceMotion} />}
+    <section className="mt-16 md:mt-20">
+      <h2 className="font-head text-2xl leading-tight md:text-3xl">Calculators</h2>
+      <div className="mt-5 mb-9 flex flex-wrap gap-x-7 border-b border-white/15">
+        {LAB_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className="cursor-target border-b-2 border-transparent py-3 font-body text-base font-semibold text-white/60 transition-colors hover:text-white aria-pressed:border-bright-purple aria-pressed:text-white"
+            aria-pressed={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+      <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : 0.18, ease: EASE_OUT }}>
+        {activeTab === LAB_TABS[0] ? <VramEstimator /> : <SchwarzschildLab reduceMotion={reduceMotion} />}
       </motion.div>
-    </div>
+    </section>
   );
 }
 
@@ -555,9 +507,9 @@ function ToolIcon({ icon }) {
   const resolved = resolveIcon(icon);
   if (!resolved) return null;
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-black">
+    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden">
       {resolved.type === "image" ? (
-        <img src={resolved.src} alt="" loading="lazy" className="size-full object-cover" />
+        <img src={resolved.src} alt="" loading="lazy" className="size-full object-contain" />
       ) : (
         <span aria-hidden="true" className="text-lg">
           {resolved.text}
@@ -594,272 +546,98 @@ function CopyInstallButton({ command }) {
       type="button"
       onClick={copy}
       aria-label={`Copy install command: ${command}`}
-      className="btn-bracket btn-bracket--primary cursor-target"
+      className="cursor-target shrink-0 p-3 text-white/70 hover:text-white"
     >
-      <span className="btn-bracket-corner" />
-      <span className="inline-grid" aria-live="polite">
-        <span className={`col-start-1 row-start-1 ${copied ? "invisible" : ""}`}>Copy Install</span>
-        <span className={`col-start-1 row-start-1 ${copied ? "" : "invisible"}`}>Copied!</span>
-      </span>
+      {copied ? <Check className="size-4 text-green" /> : <Copy className="size-4" />}
+      <span className="sr-only" aria-live="polite">{copied ? "Copied" : ""}</span>
     </button>
   );
 }
 
-function ToolEntry({ tool, position, reduceMotion }) {
-  const categories = Array.isArray(tool.categories) ? tool.categories : [];
-  const tags = Array.isArray(tool.tags) ? tool.tags : [];
+function ToolEntry({ tool }) {
   return (
-    <motion.li
-      data-ascii={tool.id === FEATURED_TOOL.id ? "skip" : undefined}
-      className="flex flex-col gap-4 border-t border-white/10 py-6"
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-      animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3, delay: Math.min(position * 0.04, 0.3), ease: EASE_OUT }}
-    >
-      <div className="flex items-start gap-4">
-        <ToolIcon icon={tool.icon} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h3 className="font-head text-base text-white md:text-lg">{tool.title}</h3>
-            {tool.status && (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/70">
-                <span aria-hidden="true" className={`size-1.5 rounded-full ${statusTone(tool.status)}`} />
-                {tool.status}
-              </span>
-            )}
+    <li className="grid items-center gap-6 border-b border-white/15 py-9 first:pt-0 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          <ToolIcon icon={tool.icon} />
+          <h2 className="font-head text-2xl leading-tight text-balance md:text-3xl">{tool.title}</h2>
+        </div>
+        {tool.desc && <p className="mt-3 max-w-prose font-body text-base leading-relaxed text-white/70">{tool.desc}</p>}
+      </div>
+      <div className="flex min-w-0 flex-col items-start gap-4">
+        {tool.install && (
+          <div className="flex w-full items-center justify-between gap-2 rounded-md border border-white/15 bg-black/70 ps-4">
+            <code className="min-w-0 py-3 font-mono text-sm leading-relaxed">{tool.install}</code>
+            <CopyInstallButton command={tool.install} />
           </div>
-          {categories.length > 0 && (
-            <p className="font-sub-head text-[10px] font-semibold uppercase tracking-[0.14em] text-bright-purple/80">
-              {categories.join(" · ")}
-            </p>
-          )}
+        )}
+        <div className="flex flex-wrap gap-6 font-body text-base font-semibold text-bright-purple">
+          {tool.url && <a href={tool.url} target="_blank" rel="noopener noreferrer" className="cursor-target inline-flex items-center gap-2 hover:text-white">Open tool <ArrowUpRight className="size-4" /></a>}
+          {tool.repo_link && <a href={tool.repo_link} target="_blank" rel="noopener noreferrer" className="cursor-target inline-flex items-center gap-2 hover:text-white"><Github className="size-4" /> Source code</a>}
         </div>
       </div>
-      <p className="font-body text-sm leading-relaxed text-white/70">{tool.desc}</p>
-      {tags.length > 0 && (
-        <ul aria-label="Included skills" className="flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <li
-              key={tag}
-              className="border border-white/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
-      {tool.install && (
-        <code className="block overflow-x-auto whitespace-nowrap border border-white/10 bg-black/60 px-3 py-2 font-mono text-xs text-white/80">
-          {tool.install}
-        </code>
-      )}
-      {(tool.url || tool.repo_link || tool.install) && (
-        <div className="flex flex-wrap gap-3">
-          {tool.install && <CopyInstallButton command={tool.install} />}
-          {tool.url && (
-            <a
-              href={tool.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-bracket btn-bracket--primary cursor-target"
-            >
-              <span className="btn-bracket-corner" />
-              Launch
-            </a>
-          )}
-          {tool.repo_link && (
-            <a
-              href={tool.repo_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-bracket btn-bracket--ghost cursor-target"
-            >
-              <span className="btn-bracket-corner" />
-              {tool.repoLabel ?? "Source"}
-            </a>
-          )}
-        </div>
-      )}
-    </motion.li>
+    </li>
   );
 }
 
-function DirectoryNotice({ title, children, action }) {
-  return (
-    <div className="group relative flex flex-col items-center gap-4 border border-white/10 bg-black/60 px-6 py-14 text-center">
-      <span className="card-target card-target--tl" />
-      <span className="card-target card-target--br" />
-      <h3 className="font-head text-lg text-white">{title}</h3>
-      <p className="max-w-md font-body text-sm text-white/65">{children}</p>
-      {action}
-    </div>
-  );
-}
-
-function CrmPrompt() {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-white/10 py-5">
-      <p className="font-body text-sm text-white/65">
-        No custom tools published yet — deploy utilities from the CRM
-      </p>
-      <Link to="/admin" className="btn-bracket btn-bracket--ghost cursor-target">
-        <span className="btn-bracket-corner" />
-        Open CRM
-      </Link>
-    </div>
-  );
-}
-
-function ToolsDirectory({ reduceMotion }) {
-  const [directory, setDirectory] = useState({ items: [], tableMissing: false });
-  const [loadState, setLoadState] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState(null);
+function ToolsDirectory() {
+  const [items, setItems] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const loadTools = useCallback(() => {
-    setLoadState("loading");
-    setErrorMessage(null);
+  useEffect(() => {
+    let cancelled = false;
     fetchTools()
-      .then((result) => {
-        setDirectory(result);
-        setLoadState("ready");
+      .then(({ items }) => {
+        if (!cancelled) setItems(items);
       })
       .catch((error) => {
-        logToolsError("SUPABASE_FETCH_ERROR", error, {
+        if (!cancelled) logToolsError("SUPABASE_FETCH_ERROR", error, {
           severity: "HIGH",
-          impact: "Deployed tools directory cannot display data",
+          impact: "Only built-in tools are available",
           solution: "Check Supabase connection and the tools table",
         });
-        setErrorMessage(error.message);
-        setLoadState("error");
       });
+    return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    loadTools();
-  }, [loadTools]);
-
-  const { items, tableMissing } = directory;
-
   const tools = useMemo(() => {
-    if (loadState !== "ready") return [FEATURED_TOOL];
-    const remoteFeatured = items.find(isFeaturedDuplicate);
-    const featuredEntry = remoteFeatured
-      ? {
-          ...FEATURED_TOOL,
-          ...remoteFeatured,
-          categories:
-            Array.isArray(remoteFeatured.categories) && remoteFeatured.categories.length > 0
-              ? remoteFeatured.categories
-              : FEATURED_TOOL.categories,
-          tags:
-            Array.isArray(remoteFeatured.tags) && remoteFeatured.tags.length > 0
-              ? remoteFeatured.tags
-              : FEATURED_TOOL.tags,
-        }
-      : FEATURED_TOOL;
-    return [featuredEntry, ...items.filter((tool) => !isFeaturedDuplicate(tool))];
-  }, [items, loadState]);
-
-  const categories = useMemo(
-    () => ["All", ...new Set(tools.flatMap((tool) => (Array.isArray(tool.categories) ? tool.categories : [])))],
-    [tools],
-  );
-
-  const counts = useMemo(() => {
-    const tally = { All: tools.length };
-    tools.forEach((tool) =>
-      (Array.isArray(tool.categories) ? tool.categories : []).forEach((category) => {
-        tally[category] = (tally[category] ?? 0) + 1;
-      }),
-    );
-    return tally;
-  }, [tools]);
-
-  const visibleTools =
-    activeCategory === "All"
-      ? tools
-      : tools.filter((tool) => Array.isArray(tool.categories) && tool.categories.includes(activeCategory));
-
-  const hasCustomTools = !tableMissing && items.length > 0;
+    const featured = items.find(isFeaturedDuplicate);
+    return [
+      { ...FEATURED_TOOL, ...featured },
+      ...items.filter((tool) => !isFeaturedDuplicate(tool)),
+    ];
+  }, [items]);
+  const categories = ["All", ...new Set(tools.flatMap((tool) => tool.categories ?? []))];
+  const visible = tools.filter((tool) => activeCategory === "All" || tool.categories?.includes(activeCategory));
 
   return (
-    <div className="flex flex-col gap-8">
-      <CategoryFilter
-        categories={categories}
-        activeCategory={activeCategory}
-        onSelect={setActiveCategory}
-        counts={counts}
-        layoutId="tools-category-pill"
-        align="left"
-      />
-      <AsciiReveal loading={loadState === "loading"} preset="decode" duration="fast">
-        <div className="flex flex-col border-b border-white/10">
-          <ul className="grid gap-x-12 md:grid-cols-2">
-            {visibleTools.map((tool, position) => (
-              <ToolEntry
-                key={tool.id ?? tool.title}
-                tool={tool}
-                position={position}
-                reduceMotion={reduceMotion}
-              />
-            ))}
-          </ul>
-          {loadState === "loading" && <AsciiToolsSkeleton />}
+    <>
+      {tools.length > 1 && categories.length > 1 && (
+        <div className="archive-filters">
+          <CategoryFilter
+            archive
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelect={setActiveCategory}
+            counts={Object.fromEntries(categories.map((category) => [
+              category, tools.filter((tool) => category === "All" || tool.categories?.includes(category)).length,
+            ]))}
+            layoutId="tools-category"
+          />
         </div>
-      </AsciiReveal>
-      {loadState === "error" && (
-        <DirectoryNotice
-          title="Tools Directory Offline"
-          action={
-            <button
-              type="button"
-              onClick={loadTools}
-              className="btn-bracket btn-bracket--primary cursor-target"
-            >
-              <span className="btn-bracket-corner" />
-              Retry
-            </button>
-          }
-        >
-          {errorMessage || "Tools could not be loaded."}
-        </DirectoryNotice>
       )}
-      {loadState === "ready" && !hasCustomTools && <CrmPrompt />}
-    </div>
+      <ul>{visible.map((tool) => <ToolEntry key={tool.id ?? tool.title} tool={tool} />)}</ul>
+    </>
   );
 }
 
-const Tools = () => {
+export default function Tools() {
   const reduceMotion = useReducedMotion();
   return (
-    <section className="relative z-10 w-full px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
-      <PageHeader
-        align="left"
-        eyebrow="Orbital Utilities // AI & Space Lab"
-        title="Tools"
-        meta="INTERACTIVE LAB + DEPLOYED UTILITIES"
-      />
-      <div className="mt-10 flex flex-col gap-20">
-        <div>
-          <SectionHeading
-            index="01 // Deployed Utilities"
-            title="Tools Directory"
-            note="Utilities shipped from the mission CRM, pulled live from the archive."
-          />
-          <ToolsDirectory reduceMotion={reduceMotion} />
-        </div>
-        <div>
-          <SectionHeading
-            index="02 // Event Horizon & ML Compute Lab"
-            title="Interactive Lab"
-            note="Two calculators that run entirely in your browser: size a model against real hardware, or measure a black hole."
-          />
-          <ComputeLab reduceMotion={reduceMotion} />
-        </div>
-      </div>
+    <section className="archive-page">
+      <PageHeader archive eyebrow="AI & space" title="Tools" />
+      <ToolsDirectory />
+      <ComputeLab reduceMotion={reduceMotion} />
     </section>
   );
-};
-
-export default Tools;
+}

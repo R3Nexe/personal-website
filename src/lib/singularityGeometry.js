@@ -32,7 +32,3 @@ export function getSingularityAnchor(pathname, width, height, { preferLiveCore =
     anchorFromRatios(HOME_SINGULARITY, width, height)
   );
 }
-
-export function getCoverRadius(x, y, width, height) {
-  return Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * 1.06;
-}

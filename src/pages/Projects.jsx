@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AsciiFilterSkeleton, AsciiLedgerSkeleton, AsciiReveal } from "../components/AsciiSkeletons";
@@ -18,7 +18,6 @@ import ProjectDossierDrawer, {
 import { fetchProjects } from "../lib/dataService";
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
-const LEDGER_STACK_LIMIT = 4;
 const BASE_CATEGORIES = ["Web", "Machine Learning", "Computer Vision"];
 
 const logProjectsError = (context, error, additionalInfo = {}) => {
@@ -74,7 +73,7 @@ function MissionExcerpt({ project, className = "" }) {
       className={className}
       fallback={
         project.desc ? (
-          <p className={`line-clamp-1 font-body text-sm text-white/60 ${className}`}>{project.desc}</p>
+          <p className={`line-clamp-2 font-body text-sm leading-relaxed text-white/65 ${className}`}>{project.desc}</p>
         ) : null
       }
     />
@@ -88,63 +87,35 @@ function MissionRow({ project, position, isActive, reduceMotion, onPointerEnter,
 
   return (
     <motion.li
-      className={`manifest-row group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 border-t border-white/10 last:border-b lg:grid-cols-[3rem_minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.6fr)_auto] lg:items-center lg:gap-x-8 ${
-        isActive ? "bg-white/[0.03]" : ""
-      }`}
+      className={`manifest-row group relative border-t border-white/10 last:border-b md:grid md:grid-cols-[minmax(0,1fr)_8rem] md:items-center md:gap-6 ${isActive ? "bg-white/[0.025]" : ""}`}
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(position * 0.03, 0.3), ease: EASE_OUT }}
       onPointerEnter={onPointerEnter}
     >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-px bg-bright-purple transition-opacity duration-200 ease-out ${
-          isActive ? "opacity-100" : "opacity-0"
-        }`}
-      />
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Open dossier for ${project.title}`}
-        className="cursor-target grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 py-5 pl-4 pr-2 text-left lg:col-span-4 lg:grid-cols-subgrid lg:gap-x-8 lg:items-center lg:py-7"
+        className="cursor-target grid w-full grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 gap-y-3 pt-6 text-start md:gap-x-6 md:py-8 lg:grid-cols-[2rem_minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center xl:gap-x-10 xl:py-9"
       >
-        <span className="row-span-3 pt-1.5 font-mono text-xs tabular-nums text-bright-purple/80 lg:row-span-1 lg:pt-0">
+        <span className="pt-1 font-mono text-xs tabular-nums text-bright-purple/70 lg:pt-0">
           {formatIndex(position)}
         </span>
-
-        <span className="col-start-2 flex min-w-0 flex-col gap-1.5 lg:col-start-auto">
-          <span
-            className={`font-head text-lg transition-[transform,color] duration-200 ease-out group-focus-within:text-bright-purple md:text-2xl [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-bright-purple ${
-              isActive ? "text-white" : "text-white/85"
-            }`}
-          >
+        <span className="flex min-w-0 flex-col gap-2.5">
+          <span className="font-head text-lg leading-snug text-white transition-colors duration-200 group-focus-within:text-bright-purple group-hover:text-bright-purple md:text-xl xl:text-2xl">
             {project.title}
           </span>
-          {categories[0] && (
-            <span className="font-sub-head text-[10px] font-semibold uppercase tracking-[0.14em] text-bright-purple/80">
-              {categories[0]}
-            </span>
-          )}
-        </span>
-
-        <span className="col-start-2 min-w-0 lg:col-start-auto">
-          <StackChips items={stackOf(project)} limit={LEDGER_STACK_LIMIT} />
-        </span>
-
-        <span className="col-start-2 flex min-w-0 flex-col gap-2 lg:col-start-auto">
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {project.year && (
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-white/55">
-                {project.year}
-              </span>
-            )}
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55">
+            {categories[0] && <span className="text-bright-purple">{categories[0]}</span>}
+            {project.year && <span>{project.year}</span>}
             <StatusBadge status={project.status} />
           </span>
-          <MissionExcerpt project={project} className="min-w-0" />
         </span>
+        <MissionExcerpt project={project} className="col-start-2 min-w-0 lg:col-start-auto" />
       </button>
 
-      <div className="flex shrink-0 items-center gap-1 self-start pr-3 pt-4 lg:self-center lg:pt-0">
+      <div className="flex items-center gap-1 ps-6 pt-3 pb-5 md:justify-end md:p-0">
         {project.git_link && (
           <a
             href={project.git_link}
@@ -167,13 +138,15 @@ function MissionRow({ project, position, isActive, reduceMotion, onPointerEnter,
             <ExternalLink className="size-4" aria-hidden="true" />
           </a>
         )}
-        <span
-          aria-hidden="true"
+        <button
+          type="button"
           onClick={onOpen}
-          className="ml-2 hidden cursor-pointer font-mono text-[10px] uppercase tracking-[0.16em] text-white/40 transition-colors duration-200 ease-out group-hover:text-bright-purple lg:inline"
+          aria-label={`View ${project.title} details`}
+          className="cursor-target ms-auto inline-flex items-center gap-2 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white/65 transition-colors hover:text-bright-purple"
         >
-          Dossier ↗
-        </span>
+          <span className="md:sr-only">Dossier</span>
+          <ArrowUpRight className="size-5" aria-hidden="true" />
+        </button>
       </div>
     </motion.li>
   );
@@ -182,11 +155,9 @@ function MissionRow({ project, position, isActive, reduceMotion, onPointerEnter,
 function FeaturedSpotlight({ project, reduceMotion, onOpen }) {
   return (
     <motion.article
-      className="group relative mb-12 grid gap-8 border border-white/10 bg-black/60 p-6 lg:grid-cols-12 lg:p-8"
+      className="group relative mb-14 grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
       {...entrance(reduceMotion)}
     >
-      <span className="card-target card-target--tl" />
-      <span className="card-target card-target--br" />
       <ProjectVisual project={project} className="lg:col-span-5" />
       <div className="flex flex-col gap-4 lg:col-span-7">
         <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-bright-purple/80">
@@ -306,14 +277,10 @@ const Projects = () => {
 
   const closeDossier = useCallback(() => setOpenKey(null), []);
 
-  const recordPointer = (event) => {
-    if (event.pointerType !== "mouse") return false;
-    pointerRef.current = { x: event.clientX, y: event.clientY };
-    return true;
-  };
-
   const trackHover = (key, event) => {
-    if (recordPointer(event)) setHoveredKey(key);
+    if (event.pointerType !== "mouse") return;
+    pointerRef.current = { x: event.clientX, row: event.currentTarget };
+    setHoveredKey(key);
   };
 
   const resetFilters = () => {
@@ -384,13 +351,10 @@ const Projects = () => {
 
     return (
       <div className="min-h-[26rem]">
-        <p
-          aria-live="polite"
-          className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] tabular-nums text-white/45"
-        >
+        <p aria-live="polite" className="sr-only">
           Mission Ledger // {visibleProjects.length} of {projectsData.length}
         </p>
-        <ul onPointerMove={recordPointer} onPointerLeave={() => setHoveredKey(null)}>
+        <ul onPointerLeave={() => setHoveredKey(null)}>
           <AnimatePresence initial={false}>
             {visibleProjects.map((project, position) => (
               <MissionRow
@@ -410,17 +374,8 @@ const Projects = () => {
   };
 
   return (
-    <section className="relative z-10 w-full px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
-      <PageHeader
-        align="left"
-        eyebrow="Mission Archive // AI & Systems"
-        title="My Projects"
-        meta={
-          loadState === "loading"
-            ? "SCANNING ARCHIVE"
-            : `${projectsData.length} RECORDED MISSIONS`
-        }
-      />
+    <section className="archive-page">
+      <PageHeader archive eyebrow="Mission Archive // AI & Systems" title="My Projects" />
       {spotlight && (
         <FeaturedSpotlight
           project={spotlight}
@@ -429,15 +384,12 @@ const Projects = () => {
         />
       )}
       {showControls && (
-        <div className="mb-10 min-h-[104px]">
+        <div className="archive-filters">
           {loadState === "loading" ? (
-            <AsciiFilterSkeleton
-              label="Loading mission filters"
-              className="lg:flex-row lg:items-start lg:justify-between"
-            />
+            <AsciiFilterSkeleton archive label="Loading mission filters" />
           ) : (
             <CategoryFilter
-              align="left"
+              archive
               categories={categories}
               activeCategory={activeCategory}
               onSelect={setActiveCategory}
@@ -445,7 +397,7 @@ const Projects = () => {
               layoutId="projects-category-pill"
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              searchPlaceholder="Filter missions by title, stack, or domain..."
+              searchPlaceholder="Search projects"
             />
           )}
         </div>
@@ -466,24 +418,6 @@ const Projects = () => {
         itemKey={hoveredKey}
         title={hoveredProject?.title}
         indexLabel={hoveredProject && formatIndex(hoveredPosition)}
-        subtitle={
-          hoveredProject && (
-            <MetricsList
-              metrics={hoveredProject.metrics}
-              limit={2}
-              fallback={hoveredProject.desc}
-            />
-          )
-        }
-        meta={
-          hoveredProject && (
-            <span className="inline-flex items-center gap-3">
-              <StatusBadge status={hoveredProject.status} />
-              {hoveredProject.year}
-            </span>
-          )
-        }
-        ctaLabel="CLICK FOR DOSSIER"
         renderFallback={hoveredProject ? () => <ProjectCover project={hoveredProject} /> : undefined}
         pointerRef={pointerRef}
       />

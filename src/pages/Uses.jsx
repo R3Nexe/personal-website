@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { AsciiFilterSkeleton, AsciiLedgerSkeleton, AsciiReveal } from "../components/AsciiSkeletons";
 import CategoryFilter from "../components/CategoryFilter";
 import FloatingCursorPreview from "../components/FloatingCursorPreview";
@@ -69,7 +69,7 @@ function CategoryBadges({ item }) {
       {categoriesOf(item).map((category) => (
         <span
           key={category}
-          className="border border-white/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#EAEAEA]/55"
+          className="inline-flex shrink-0 items-center whitespace-nowrap border border-white/15 px-2 py-1 font-mono text-[11px] uppercase leading-4 tracking-[0.08em] text-white/70"
         >
           {category}
         </span>
@@ -92,121 +92,85 @@ function InspectLink({ link }) {
   );
 }
 
-function SchematicPlaceholder({ label }) {
-  return (
-    <div className="absolute inset-0 flex-center flex-col gap-3 bg-[#050507]" role="img" aria-label={`${label} schematic`}>
-      <svg viewBox="0 0 200 150" className="w-3/5 text-bright-purple/70" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
-        <rect x="30" y="25" width="140" height="100" />
-        <rect x="45" y="40" width="110" height="70" strokeDasharray="3 3" opacity="0.6" />
-        <line x1="100" y1="25" x2="100" y2="125" opacity="0.4" />
-        <line x1="30" y1="75" x2="170" y2="75" opacity="0.4" />
-        <circle cx="100" cy="75" r="18" />
-        <circle cx="100" cy="75" r="3" fill="currentColor" />
-        <path d="M30 40 V25 H45 M155 25 H170 V40 M170 110 V125 H155 M45 125 H30 V110" strokeWidth="2" />
-      </svg>
-      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/45">
-        {label} // No optical capture
-      </span>
-    </div>
-  );
+function EmptyOrbit() {
+  return <img src={`${import.meta.env.BASE_URL}empty-orbit.svg`} alt="No photo available" className="size-full object-cover" />;
 }
 
-function OpticalCell({ item, hasImage }) {
-  return (
-    <span className="flex shrink-0 items-center justify-end gap-1 self-start pr-2 pt-3 text-[#EAEAEA]/45 lg:self-center lg:pr-0 lg:pt-0">
-      {hasImage && (
-        <ImageIcon className="size-3.5" role="img" aria-label="Optical capture on file" />
-      )}
-      {item.link && (
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Inspect ${item.title}`}
-          className="cursor-target p-1.5 transition-[color,transform] duration-150 ease-out hover:text-[#EAEAEA] active:scale-[0.97]"
-        >
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </a>
-      )}
-    </span>
-  );
+function GearMedia({ src, title }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <EmptyOrbit />;
+  if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(src)) {
+    return <video controls playsInline src={src} aria-label={title} onError={() => setFailed(true)} className="size-full object-contain" />;
+  }
+  return <img src={src} alt={title} onError={() => setFailed(true)} className="size-full object-contain" />;
 }
 
 function SpecRow({ item, index, imageUrl, isActive, isExpanded, onPointerEnter, onToggle, reduceMotion }) {
   return (
     <li
       onPointerEnter={onPointerEnter}
-      className={`manifest-row group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 border-b border-white/10 lg:grid-cols-[3rem_minmax(0,1.7fr)_minmax(0,1.4fr)_minmax(0,2.2fr)_auto] lg:items-center lg:gap-x-8 lg:pr-3 ${
-        isActive ? "bg-white/[0.03] border-b-bright-purple/40" : ""
-      }`}
+      className={`manifest-row group border-b border-white/10 ${isActive ? "bg-white/[0.025]" : ""}`}
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isExpanded}
-        className="cursor-target grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-3 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bright-purple lg:col-span-4 lg:grid-cols-subgrid lg:gap-x-8 lg:items-center lg:py-6"
-      >
-        <span
-          className={`row-span-3 pt-1.5 font-mono text-xs tabular-nums transition-colors duration-200 ease-out lg:row-span-1 lg:pt-0 ${
-            isActive ? "text-bright-purple" : "text-[#EAEAEA]/35"
-          }`}
+      <div className="flex items-start gap-2 md:items-center md:gap-5">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isExpanded}
+          className="cursor-target grid min-w-0 flex-1 grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-6 text-start md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1.2fr)_1.25rem] md:gap-x-6 md:py-8 xl:gap-x-10"
         >
-          {pad(index + 1)}
-        </span>
-
-        <span
-          className={`col-start-2 font-sub-head text-lg font-semibold text-[#EAEAEA] transition-[transform,color] duration-200 ease-out group-focus-within:text-bright-purple md:text-2xl lg:col-start-auto [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-bright-purple`}
-        >
-          {item.title}
-        </span>
-
-        <span className="col-start-2 flex min-w-0 flex-col gap-1.5 lg:col-start-auto">
-          {item.specs && (
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#EAEAEA]/55">
-              {item.specs}
+          <span className="font-mono text-xs tabular-nums text-white/40">{pad(index + 1)}</span>
+          <span className="flex min-w-0 flex-col gap-1.5">
+            <span className="font-sub-head text-lg font-semibold leading-snug text-white transition-colors duration-200 group-focus-within:text-bright-purple group-hover:text-bright-purple md:text-xl xl:text-2xl">
+              {item.title}
             </span>
-          )}
-          <span className="flex flex-wrap gap-1.5">
-            <CategoryBadges item={item} />
+            {item.specs && (
+              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-white/55">
+                {item.specs}
+              </span>
+            )}
           </span>
+          <span className="col-span-2 col-start-2 row-start-2 font-body text-sm leading-relaxed text-white/65 md:col-span-1 md:col-start-auto md:row-start-auto">
+            {item.desc}
+          </span>
+          <Plus
+              aria-hidden="true"
+              className={`col-start-3 row-start-1 size-4 text-white/55 transition-transform md:col-start-auto md:row-start-auto ${isExpanded ? "rotate-45" : ""}`}
+          />
+        </button>
+        <span className={`mt-5 w-8 shrink-0 md:mt-0 ${item.link ? "" : "hidden md:block"}`}>
+          {item.link && (
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Inspect ${item.title}`}
+              className="cursor-target block p-2 text-white/50 transition-colors hover:text-white"
+            >
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          )}
         </span>
-
-        <span className="col-start-2 font-body text-sm leading-relaxed text-[#EAEAEA]/65 lg:col-start-auto lg:line-clamp-3">
-          {item.desc}
-        </span>
-      </button>
-
-      <OpticalCell item={item} hasImage={Boolean(imageUrl)} />
+      </div>
 
       <AnimatePresence initial={false}>
         {isExpanded && (
           <motion.div
-            className="col-span-full overflow-hidden border-t border-white/10 bg-white/[0.02] lg:hidden"
+            className="overflow-hidden"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE_OUT }}
           >
-            <div className="flex flex-col gap-4 px-3 py-4">
-              {imageUrl && (
-                <img
-                  src={imageUrl}
-                  alt={item.title}
-                  loading="lazy"
-                  className="aspect-[4/3] w-full border border-white/10 object-cover"
-                />
-              )}
-              {item.link ? (
-                <div>
-                  <InspectLink link={item.link} />
+            <div className="flex flex-col items-start gap-5 pb-8 ps-8 md:ps-14 xl:ps-[4.5rem]">
+              <div className="aspect-[8/5] w-full max-w-sm overflow-hidden bg-black">
+                <GearMedia src={imageUrl} title={item.title} />
+              </div>
+              {categoriesOf(item).length > 0 && (
+                <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-1">
+                  <CategoryBadges item={item} />
                 </div>
-              ) : (
-                !imageUrl && (
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/45">
-                    No further telemetry on file
-                  </p>
-                )
               )}
+              {item.link && <InspectLink link={item.link} />}
             </div>
           </motion.div>
         )}
@@ -302,14 +266,10 @@ export default function Uses() {
 
   const hoveredRow = rows.find((row) => row.key === hoveredKey);
 
-  const recordPointer = (event) => {
-    if (event.pointerType !== "mouse") return false;
-    pointerRef.current = { x: event.clientX, y: event.clientY };
-    return true;
-  };
-
   const trackHover = (key, event) => {
-    if (recordPointer(event)) setHoveredKey(key);
+    if (event.pointerType !== "mouse") return;
+    pointerRef.current = { x: event.clientX, row: event.currentTarget };
+    setHoveredKey(key);
   };
 
   const toggleExpanded = (key) => setExpandedKey((current) => (current === key ? null : key));
@@ -320,18 +280,18 @@ export default function Uses() {
         No systems match this query
       </p>
     ) : (
-      <div onPointerMove={recordPointer} onPointerLeave={() => setHoveredKey(null)}>
+      <div>
         {sections.map((section, sectionIndex) => (
-          <div key={section.label ?? "flat"} className="mb-10 last:mb-0">
+          <div key={section.label ?? "flat"} className="mb-16 last:mb-0 md:mb-20">
             {section.label && (
-              <h2 className="flex items-baseline justify-between border-b border-white/20 px-3 pb-2 font-mono text-[11px] uppercase tracking-[0.16em]">
+              <h2 className="flex items-baseline justify-between gap-3 border-b border-white/15 pb-4 font-mono text-[11px] uppercase tracking-[0.16em]">
                 <span className="tabular-nums text-bright-purple">
                   {pad(sectionIndex + 1)} // {section.label}
                 </span>
                 <span className="tabular-nums text-[#EAEAEA]/45">{pad(section.rows.length)} units</span>
               </h2>
             )}
-            <ul>
+            <ul onPointerLeave={() => setHoveredKey(null)}>
               {section.rows.map((row) => (
                 <SpecRow
                   key={row.key}
@@ -352,24 +312,16 @@ export default function Uses() {
     );
 
   return (
-    <section className="relative z-10 flex min-h-screen w-full flex-col items-stretch px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
-      <PageHeader
-        align="left"
-        eyebrow="Equipment Manifest // Daily Drive"
-        title="My Uses"
-        meta={status === "loading" ? "SCANNING MANIFEST" : `${tools.length} INDEXED SYSTEMS`}
-      />
+    <section className="archive-page">
+      <PageHeader archive eyebrow="Equipment Manifest // Daily Drive" title="My Uses" />
 
       {status !== "error" && (
-        <div className="mb-10 min-h-[104px]">
+        <div className="archive-filters">
           {status === "loading" ? (
-            <AsciiFilterSkeleton
-              label="Loading manifest filters"
-              className="lg:flex-row lg:items-start lg:justify-between"
-            />
+            <AsciiFilterSkeleton archive label="Loading manifest filters" />
           ) : (
             <CategoryFilter
-              align="left"
+              archive
               categories={categories}
               activeCategory={activeCategory}
               onSelect={setActiveCategory}
@@ -377,7 +329,7 @@ export default function Uses() {
               layoutId="uses-category-pill"
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              searchPlaceholder="Search the manifest..."
+              searchPlaceholder="Search gear"
             />
           )}
         </div>
@@ -408,17 +360,12 @@ export default function Uses() {
       )}
 
       <FloatingCursorPreview
-        isVisible={Boolean(hoveredRow)}
+        isVisible={Boolean(hoveredRow) && hoveredKey !== expandedKey}
         itemKey={hoveredRow?.key}
         title={hoveredRow?.item.title}
         indexLabel={hoveredRow && pad(hoveredRow.index + 1)}
-        subtitle={hoveredRow?.item.specs || hoveredRow?.item.desc}
-        meta={hoveredRow && categoriesOf(hoveredRow.item).join(" / ")}
-        ctaLabel="OPTICAL CAPTURE"
         mediaUrl={hoveredRow?.imageUrl}
-        renderFallback={
-          hoveredRow ? () => <SchematicPlaceholder label={primaryCategoryOf(hoveredRow.item)} /> : undefined
-        }
+        renderFallback={EmptyOrbit}
         pointerRef={pointerRef}
       />
     </section>
