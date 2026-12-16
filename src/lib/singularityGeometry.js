@@ -1,6 +1,16 @@
 export const SUBPAGE_SINGULARITY = { xRatio: 0.78, yRatio: 0.24, radiusRatio: 0.095 };
 export const HOME_SINGULARITY = { xRatio: 0.5, yRatio: 0.5, radiusRatio: 0.14 };
 
+let galleryDomeAnchor = null;
+
+export function setGalleryDomeAnchor(anchor) {
+  galleryDomeAnchor = anchor;
+}
+
+export function clearGalleryDomeAnchor() {
+  galleryDomeAnchor = null;
+}
+
 const anchorFromRatios = ({ xRatio, yRatio, radiusRatio }, width, height) => ({
   x: width * xRatio,
   y: height * yRatio,
@@ -26,6 +36,9 @@ const liveCoreAnchor = (width, height) => {
 };
 
 export function getSingularityAnchor(pathname, width, height, { preferLiveCore = false } = {}) {
+  if (pathname === "/gallery" && galleryDomeAnchor) {
+    return galleryDomeAnchor;
+  }
   if (pathname !== "/") return anchorFromRatios(SUBPAGE_SINGULARITY, width, height);
   return (
     (preferLiveCore && liveCoreAnchor(width, height)) ||

@@ -74,7 +74,7 @@ const AppShell = ({ isLoading, setIsLoading }) => {
           cursorColorOnTarget="#9A70F5"
         />
       )}
-      {!isAdminRoute && !isHomeRoute && <CosmicCanvas showSingularity={pathname !== "/gallery"} />}
+      {!isAdminRoute && !isHomeRoute && <CosmicCanvas showSingularity={true} />}
 
       <main>
         {!isAdminRoute && <Navbar />}

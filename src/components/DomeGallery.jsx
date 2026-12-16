@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useCallback } from "react";
 import { useGesture } from "@use-gesture/react";
 import { useInView, useReducedMotion } from "framer-motion";
+import { clearGalleryDomeAnchor, setGalleryDomeAnchor } from "../lib/singularityGeometry";
 import "./DomeGallery.css";
 
 const DEFAULTS = {
@@ -146,6 +147,18 @@ export default function DomeGallery({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
+
+    const syncSingularityAnchor = () => {
+      const rect = root.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const radius = Math.min(rect.width, rect.height) * 0.22;
+      setGalleryDomeAnchor({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        radius,
+      });
+    };
+
     const ro = new ResizeObserver((entries) => {
       const cr = entries[0].contentRect;
       const w = Math.max(1, cr.width);
@@ -184,6 +197,7 @@ export default function DomeGallery({
       root.style.setProperty("--enlarge-radius", openedImageBorderRadius);
       root.style.setProperty("--image-filter", grayscale ? "grayscale(1)" : "none");
       applyTransform(rotationRef.current.x, rotationRef.current.y);
+      syncSingularityAnchor();
 
       const enlargedOverlay = viewerRef.current?.querySelector(".enlarge");
       if (enlargedOverlay && frameRef.current && mainRef.current) {
@@ -212,7 +226,13 @@ export default function DomeGallery({
       }
     });
     ro.observe(root);
-    return () => ro.disconnect();
+    syncSingularityAnchor();
+    window.addEventListener("scroll", syncSingularityAnchor, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", syncSingularityAnchor);
+      clearGalleryDomeAnchor();
+    };
   }, [
     applyTransform,
     fit,
@@ -651,13 +671,6 @@ export default function DomeGallery({
     >
       <div ref={mainRef} className="sphere-main">
         <div className="stage">
-          <div className="dome-singularity" aria-hidden="true">
-            <div className="dome-halo" />
-            <div className="dome-disk-plane">
-              <div className="dome-disk-ring" />
-            </div>
-            <div className="dome-core" />
-          </div>
           <div ref={sphereRef} className="sphere">
             {items.map((it, i) => (
               <div
