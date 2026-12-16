@@ -189,8 +189,8 @@ export const About = () => {
   }, []);
 
   return (
-    <section id="about" className="relative w-full px-4 py-24 sm:px-6 md:py-32 lg:px-10">
-      <div className="relative z-2 mx-auto flex w-full max-w-7xl flex-col gap-24 md:gap-32">
+    <section id="about" className="relative w-full px-5 py-24 sm:px-8 md:py-32 lg:px-12 lg:pr-20">
+      <div className="relative z-2 flex w-full flex-col gap-24 md:gap-32">
         <Manifesto reduceMotion={reduceMotion} />
         <motion.div id="about-stack" {...revealProps(reduceMotion)}>
           <OrbitalStack items={techItems} isLoading={loading} error={error} />

@@ -11,17 +11,21 @@ export default function CategoryFilter({
   onSearchChange,
   searchPlaceholder = "Filter archive...",
   className = "",
+  align = "center",
 }) {
   const reduceMotion = useReducedMotion();
   const hasSearch = typeof onSearchChange === "function";
+  const isLeft = align === "left";
 
   return (
     <div
-      className={`flex flex-col items-center gap-3 w-full ${className}`}
+      className={`flex w-full flex-col gap-3 ${
+        isLeft ? "items-start lg:flex-row lg:items-center lg:justify-between" : "items-center"
+      } ${className}`}
       role="region"
       aria-label="Category filter"
     >
-      <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-2 backdrop-blur-2xl">
+      <div className={`flex min-w-0 flex-wrap items-center ${isLeft ? "justify-start" : "justify-center"} gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-2 backdrop-blur-2xl`}>
         {categories.map((cat) => {
           const isActive = activeCategory === cat;
           const count = counts && typeof counts[cat] === "number" ? counts[cat] : null;
@@ -66,7 +70,7 @@ export default function CategoryFilter({
       </div>
 
       {hasSearch && (
-        <div className="relative w-full max-w-md">
+        <div className={`relative w-full ${isLeft ? "lg:max-w-sm lg:shrink-0" : "max-w-md"}`}>
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#EAEAEA]/40"
             aria-hidden="true"

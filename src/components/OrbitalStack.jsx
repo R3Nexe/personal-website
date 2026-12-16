@@ -291,7 +291,7 @@ const VortexField = ({ nodes, category, lockedId, onLock }) => {
         />
         <circle cx={CENTER} cy={CENTER} r={PHOTON_RADIUS} stroke="#9A70F5" strokeWidth="6" opacity="0.45" filter={`url(#${glowId})`} />
         <circle cx={CENTER} cy={CENTER} r={PHOTON_RADIUS} stroke="#9A70F5" strokeWidth="1.5" />
-        <circle cx={CENTER} cy={CENTER} r={HORIZON_RADIUS} fill="#000000" />
+        <circle cx={CENTER} cy={CENTER} r={HORIZON_RADIUS} fill="#000000" data-black-hole-core="true" />
         <text
           x={CENTER}
           y={CENTER + 3}

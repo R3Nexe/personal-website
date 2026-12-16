@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
+import { getSingularityAnchor } from "../lib/singularityGeometry";
 
 const STAR_COUNT = 104;
 const SYNAPSE_RADIUS = 190;
@@ -9,6 +11,9 @@ const TAU = Math.PI * 2;
 export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
   const canvasRef = useRef(null);
   const reduceMotion = useReducedMotion();
+  const { pathname } = useLocation();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -76,9 +81,11 @@ export default function CosmicCanvas({ showSingularity = true, opacity = 1 }) {
 
     const drawSingularityBackdrop = (t) => {
       if (!showSingularity) return;
-      const cx = width * 0.78;
-      const cy = height * 0.24;
-      const baseR = Math.min(width, height) * 0.095;
+      const { x: cx, y: cy, radius: baseR } = getSingularityAnchor(
+        pathnameRef.current,
+        width,
+        height
+      );
 
       // Ambient purple gravity halo
       const halo = ctx.createRadialGradient(

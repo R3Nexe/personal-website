@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import CategoryFilter from "../components/CategoryFilter";
 import PageHeader from "../components/PageHeader";
+import { AsciiReveal, AsciiToolsSkeleton } from "../components/AsciiSkeletons";
 import { publicUrl } from "../lib/assets";
 import { fetchTools } from "../lib/dataService";
 
@@ -609,6 +610,7 @@ function ToolEntry({ tool, position, reduceMotion }) {
   const tags = Array.isArray(tool.tags) ? tool.tags : [];
   return (
     <motion.li
+      data-ascii={tool.id === FEATURED_TOOL.id ? "skip" : undefined}
       className="flex flex-col gap-4 border-t border-white/10 py-6"
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
       animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
@@ -708,20 +710,6 @@ function CrmPrompt() {
   );
 }
 
-function DirectorySkeleton() {
-  return (
-    <ul role="status" aria-label="Loading tools" className="grid gap-x-12 md:grid-cols-2">
-      {Array.from({ length: 2 }, (_, i) => (
-        <li key={i} className="flex flex-col gap-3 border-t border-white/10 py-6">
-          <span className="h-4 w-1/2 bg-white/10 motion-safe:animate-pulse" />
-          <span className="h-3 w-5/6 bg-white/5 motion-safe:animate-pulse" />
-          <span className="h-3 w-2/3 bg-white/5 motion-safe:animate-pulse" />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function ToolsDirectory({ reduceMotion }) {
   const [directory, setDirectory] = useState({ items: [], tableMissing: false });
   const [loadState, setLoadState] = useState("loading");
@@ -803,18 +791,23 @@ function ToolsDirectory({ reduceMotion }) {
         onSelect={setActiveCategory}
         counts={counts}
         layoutId="tools-category-pill"
+        align="left"
       />
-      <ul className="grid gap-x-12 border-b border-white/10 md:grid-cols-2">
-        {visibleTools.map((tool, position) => (
-          <ToolEntry
-            key={tool.id ?? tool.title}
-            tool={tool}
-            position={position}
-            reduceMotion={reduceMotion}
-          />
-        ))}
-      </ul>
-      {loadState === "loading" && <DirectorySkeleton />}
+      <AsciiReveal loading={loadState === "loading"} preset="decode" duration="fast">
+        <div className="flex flex-col border-b border-white/10">
+          <ul className="grid gap-x-12 md:grid-cols-2">
+            {visibleTools.map((tool, position) => (
+              <ToolEntry
+                key={tool.id ?? tool.title}
+                tool={tool}
+                position={position}
+                reduceMotion={reduceMotion}
+              />
+            ))}
+          </ul>
+          {loadState === "loading" && <AsciiToolsSkeleton />}
+        </div>
+      </AsciiReveal>
       {loadState === "error" && (
         <DirectoryNotice
           title="Tools Directory Offline"
@@ -840,8 +833,9 @@ function ToolsDirectory({ reduceMotion }) {
 const Tools = () => {
   const reduceMotion = useReducedMotion();
   return (
-    <section className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-28 sm:px-6">
+    <section className="relative z-10 w-full px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
       <PageHeader
+        align="left"
         eyebrow="Orbital Utilities // AI & Space Lab"
         title="Tools"
         meta="INTERACTIVE LAB + DEPLOYED UTILITIES"

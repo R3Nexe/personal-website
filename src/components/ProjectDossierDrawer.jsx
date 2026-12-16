@@ -6,6 +6,7 @@ import { publicUrl } from "../lib/assets";
 
 const DRAWER_EASE = [0.32, 0.72, 0, 1];
 const DIRECT_URL = /^(https?:\/\/|\/)/;
+const VIDEO_URL = /\.(mp4|webm|mov|m4v)(\?.*)?$/i;
 const LIVE_STATUS = /live|active|deployed|online|production/i;
 const FOCUSABLE =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -84,97 +85,118 @@ const splitMetrics = (metrics) => {
     .filter(Boolean);
 };
 
-export function ProjectVisual({ project, className = "" }) {
+export function ProjectCover({ project }) {
   const reduceMotion = useReducedMotion();
   const [failedSrc, setFailedSrc] = useState(null);
   const signature = useMemo(() => buildSignature(project.title ?? ""), [project.title]);
   const src = resolveImage(project.image_url);
-  const showImage = Boolean(src) && src !== failedSrc;
+
+  if (src && src !== failedSrc) {
+    return VIDEO_URL.test(src) ? (
+      <video
+        key={src}
+        src={src}
+        muted
+        loop
+        playsInline
+        autoPlay={!reduceMotion}
+        preload="metadata"
+        aria-label={`${project.title} preview footage`}
+        onError={() => setFailedSrc(src)}
+        className="size-full object-cover"
+      />
+    ) : (
+      <img
+        key={src}
+        src={src}
+        alt={`${project.title} cover`}
+        loading="lazy"
+        onError={() => setFailedSrc(src)}
+        className="size-full object-cover"
+      />
+    );
+  }
 
   return (
-    <div className={`relative aspect-[4/3] overflow-hidden border border-white/10 bg-black ${className}`}>
-      {showImage ? (
-        <img
-          src={src}
-          alt={`${project.title} cover`}
-          loading="lazy"
-          onError={() => setFailedSrc(src)}
-          className="size-full object-cover"
+    <svg
+      viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label={`Procedural orbital signature for ${project.title}`}
+      className="size-full"
+    >
+      {signature.links.map(([from, to], i) => (
+        <line
+          key={i}
+          x1={from.x}
+          y1={from.y}
+          x2={to.x}
+          y2={to.y}
+          stroke="#9A70F5"
+          strokeOpacity="0.28"
+          strokeWidth="0.75"
         />
-      ) : (
-        <svg
-          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-          preserveAspectRatio="xMidYMid slice"
-          role="img"
-          aria-label={`Procedural orbital signature for ${project.title}`}
-          className="size-full"
-        >
-          {signature.links.map(([from, to], i) => (
-            <line
-              key={i}
-              x1={from.x}
-              y1={from.y}
-              x2={to.x}
-              y2={to.y}
+      ))}
+      {signature.stars.map((star, i) => (
+        <circle
+          key={i}
+          cx={star.x}
+          cy={star.y}
+          r={star.radius}
+          fill={star.accent ? "#9A70F5" : "#EAEAEA"}
+          fillOpacity={star.accent ? 0.9 : 0.55}
+        />
+      ))}
+      {signature.rings.map((ring, i) => (
+        <g key={i} transform={`translate(${CENTER_X} ${CENTER_Y}) rotate(${ring.tilt})`}>
+          <g>
+            {!reduceMotion && (
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0 0 0"
+                to={`${360 * ring.direction} 0 0`}
+                dur={`${ring.period}s`}
+                repeatCount="indefinite"
+              />
+            )}
+            <ellipse
+              rx={ring.rx}
+              ry={ring.ry}
+              fill="none"
               stroke="#9A70F5"
-              strokeOpacity="0.28"
-              strokeWidth="0.75"
+              strokeOpacity={0.55 - i * 0.07}
+              strokeWidth="1"
             />
-          ))}
-          {signature.stars.map((star, i) => (
-            <circle
-              key={i}
-              cx={star.x}
-              cy={star.y}
-              r={star.radius}
-              fill={star.accent ? "#9A70F5" : "#EAEAEA"}
-              fillOpacity={star.accent ? 0.9 : 0.55}
-            />
-          ))}
-          {signature.rings.map((ring, i) => (
-            <g key={i} transform={`translate(${CENTER_X} ${CENTER_Y}) rotate(${ring.tilt})`}>
-              <g>
-                {!reduceMotion && (
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 0 0"
-                    to={`${360 * ring.direction} 0 0`}
-                    dur={`${ring.period}s`}
-                    repeatCount="indefinite"
-                  />
-                )}
-                <ellipse
-                  rx={ring.rx}
-                  ry={ring.ry}
-                  fill="none"
-                  stroke="#9A70F5"
-                  strokeOpacity={0.55 - i * 0.07}
-                  strokeWidth="1"
-                />
-                <circle cx={ring.planetX} cy={ring.planetY} r={ring.planetRadius} fill="#EAEAEA" />
-              </g>
-            </g>
-          ))}
-          <circle
-            cx={CENTER_X}
-            cy={CENTER_Y}
-            r={signature.coreRadius * 1.9}
-            fill="none"
-            stroke="#9A70F5"
-            strokeOpacity="0.35"
-            strokeDasharray="2 4"
-          />
-          <circle
-            cx={CENTER_X}
-            cy={CENTER_Y}
-            r={signature.coreRadius}
-            fill="#000000"
-            stroke="#9A70F5"
-            strokeWidth="1.5"
-          />
-        </svg>
-      )}
+            <circle cx={ring.planetX} cy={ring.planetY} r={ring.planetRadius} fill="#EAEAEA" />
+          </g>
+        </g>
+      ))}
+      <circle
+        cx={CENTER_X}
+        cy={CENTER_Y}
+        r={signature.coreRadius * 1.9}
+        fill="none"
+        stroke="#9A70F5"
+        strokeOpacity="0.35"
+        strokeDasharray="2 4"
+      />
+      <circle
+        cx={CENTER_X}
+        cy={CENTER_Y}
+        r={signature.coreRadius}
+        fill="#000000"
+        stroke="#9A70F5"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+export function ProjectVisual({ project, className = "" }) {
+  return (
+    <div className={`relative aspect-[4/3] overflow-hidden border border-white/10 bg-black ${className}`}>
+      <ProjectCover project={project} />
     </div>
   );
 }
@@ -193,9 +215,9 @@ export function StatusBadge({ status }) {
   );
 }
 
-export function MetricsList({ metrics, className = "" }) {
-  const lines = splitMetrics(metrics);
-  if (lines.length === 0) return null;
+export function MetricsList({ metrics, limit = Infinity, fallback = null, className = "" }) {
+  const lines = splitMetrics(metrics).slice(0, limit);
+  if (lines.length === 0) return fallback;
   return (
     <ul className={`flex flex-col gap-1 ${className}`}>
       {lines.map((line, i) => (

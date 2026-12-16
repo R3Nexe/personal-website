@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useMemo, useState } from "react";
+import { AsciiMediaSkeleton } from "./AsciiSkeletons";
 
-const SHIMMER_FRAMES = [
-  "rgba(255,255,255,0.05)",
-  "rgba(255,255,255,0.12)",
-  "rgba(255,255,255,0.05)",
-];
+const seedFromSrc = (src) => {
+  let hash = 0;
+  for (const char of String(src ?? "")) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return (hash % 9973) + 1;
+};
 
 export const LazyImage = ({ src, alt, className = "", imgClassName = "" }) => {
-  const reduceMotion = useReducedMotion();
   const [outcome, setOutcome] = useState({ src: null, status: "loading" });
 
   const status = !src ? "error" : outcome.src === src ? outcome.status : "loading";
+  const seed = useMemo(() => seedFromSrc(src), [src]);
   const isLoaded = status === "loaded";
   const hasFailed = status === "error";
 
@@ -21,23 +21,7 @@ export const LazyImage = ({ src, alt, className = "", imgClassName = "" }) => {
         isLoaded ? "" : "aspect-[4/3]"
       } ${className}`}
     >
-      {status === "loading" && (
-        <motion.div
-          className="absolute inset-0 flex-center"
-          style={{ backgroundColor: SHIMMER_FRAMES[0] }}
-          animate={reduceMotion ? undefined : { backgroundColor: SHIMMER_FRAMES }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          aria-hidden="true"
-        >
-          {reduceMotion ? (
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/40">
-              Loading
-            </span>
-          ) : (
-            <div className="size-8 animate-spin rounded-full border-2 border-bright-purple border-t-transparent" />
-          )}
-        </motion.div>
-      )}
+      {status === "loading" && <AsciiMediaSkeleton seed={seed} />}
 
       {hasFailed ? (
         <div

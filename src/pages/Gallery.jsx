@@ -6,11 +6,12 @@ import { LazyImage } from "../components/LazyImage";
 import GalleryLightbox from "../components/GalleryLightbox";
 import CategoryFilter from "../components/CategoryFilter";
 import PageHeader from "../components/PageHeader";
+import { AsciiGallerySkeleton, AsciiReveal } from "../components/AsciiSkeletons";
 import { fetchGallery } from "../lib/dataService";
 
 const ALL_CATEGORY = "Show all";
 const PREFERRED_CATEGORIES = ["Photos", "Sketches", "3D Renders"];
-const SKELETON_HEIGHTS = [260, 340, 220, 300, 380, 240, 320, 280];
+const MASONRY_CLASS = "w-full columns-1 gap-3 pb-28 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5";
 const FINE_POINTER_HOVER = "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100";
 
 const isDirectUrl = (path) => /^(https?:\/\/|\/)/.test(path);
@@ -93,9 +94,10 @@ export default function Gallery() {
   };
 
   return (
-    <section className="z-10 mx-auto flex min-h-screen flex-col items-center justify-start p-3 tabular-nums">
-      <div className="z-10 w-full p-4 sm:p-6">
+    <section className="z-10 flex min-h-screen w-full flex-col items-center justify-start tabular-nums">
+      <div className="z-10 w-full px-5 pb-28 sm:px-8 lg:px-12 lg:pr-20">
         <PageHeader
+          align="left"
           eyebrow="Visual Archive // Optics & 3D"
           title="My Gallery"
           meta={status === "loading" ? "SCANNING ARCHIVE" : `${galleryItems.length} ARCHIVED FRAMES`}
@@ -127,24 +129,19 @@ export default function Gallery() {
             </button>
           </div>
         ) : (
-          <div className="mx-auto max-w-7xl columns-1 gap-3 pb-28 sm:columns-2 md:columns-3 lg:columns-4">
-            {status === "loading" &&
-              SKELETON_HEIGHTS.map((height, index) => (
-                <div
-                  key={index}
-                  className="mb-3 break-inside-avoid bg-white/5 motion-safe:animate-pulse"
-                  style={{ height }}
-                />
-              ))}
-
-            {status === "ready" && filteredItems.length === 0 && (
+          <>
+            <AsciiReveal loading={status === "loading"} preset="decode" duration="fast">
+              {status === "loading" ? (
+                <AsciiGallerySkeleton className={MASONRY_CLASS} />
+              ) : (
+              <div className={MASONRY_CLASS}>
+            {filteredItems.length === 0 && (
               <p className="py-16 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[#EAEAEA]/50">
                 No frames in this category
               </p>
             )}
 
-            {status === "ready" &&
-              filteredItems.map((item, index) => (
+            {filteredItems.map((item, index) => (
                 <button
                   key={item.id ?? `${item.title}-${index}`}
                   type="button"
@@ -174,7 +171,10 @@ export default function Gallery() {
                   </div>
                 </button>
               ))}
-          </div>
+              </div>
+              )}
+            </AsciiReveal>
+          </>
         )}
       </div>
 

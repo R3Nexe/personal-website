@@ -4,6 +4,14 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --ascii-accent: #9A70F5;
+    --ascii-skeleton: rgba(154, 112, 245, 0.5);
+    --ascii-flash: #9A70F5;
+    --ascii-glyph: rgba(234, 234, 234, 0.55);
+    --ascii-font: "IBM Plex Mono", monospace;
+    --ascii-surface: #000000;
+    --ars-radius: 0px;
 }
 
 @theme {
@@ -380,6 +388,19 @@ body:not(.admin-native-scroll) dd {
 
     .page-header-title {
         @apply max-w-full flex justify-center;
+    }
+
+    .page-header--left {
+        @apply items-start text-left px-0;
+    }
+
+    .page-header--left .page-header-title {
+        @apply justify-start;
+    }
+
+    .page-header--left .page-header-reticle {
+        left: 0;
+        transform: translate(-38%, -50%);
     }
 
     .card-target {
