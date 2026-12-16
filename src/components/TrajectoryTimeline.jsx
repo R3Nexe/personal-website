@@ -4,6 +4,16 @@ import CategoryFilter from "./CategoryFilter";
 
 const TRAJECTORY = [
   {
+    id: "hewn",
+    kind: "Experience",
+    stamp: "EXPERIENCE · INDEPENDENT BUILD",
+    title: "HEWN, offline-first workout tracker",
+    org: "Android, Wear OS & Web · solo-lifter training log",
+    detail:
+      "React Native / Expo app, Kotlin Wear OS companion, Next.js web planner, Drizzle over on-device SQLite, Supabase sync.",
+    current: true,
+  },
+  {
     id: "elevate-labs",
     kind: "Experience",
     stamp: "EXPERIENCE · 45 DAYS",
@@ -47,6 +57,36 @@ const COUNTS = Object.fromEntries(
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
+const TrajectoryEntryBody = ({ entry }) => (
+  <>
+    <span
+      className="absolute left-0 top-1 size-[11px] rounded-full border border-bright-purple bg-black shadow-[0_0_12px_rgba(154,112,245,0.7)]"
+      aria-hidden="true"
+    >
+      <span className="absolute inset-[3px] rounded-full bg-bright-purple" />
+    </span>
+    <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#EAEAEA]/50 tabular-nums">
+      {entry.current && (
+        <>
+          <span className="size-1.5 rounded-full bg-green motion-safe:animate-pulse" aria-hidden="true" />
+          <span className="sr-only">Ongoing: </span>
+        </>
+      )}
+      {entry.stamp}
+    </p>
+    <h3 className="mt-2 font-sub-head text-xl font-semibold text-[#EAEAEA]">{entry.title}</h3>
+    <p className="mt-1 font-body text-base leading-relaxed text-[#EAEAEA]/65">{entry.org}</p>
+    {entry.detail && (
+      <p className="mt-2 font-body text-sm leading-relaxed text-[#EAEAEA]/55">{entry.detail}</p>
+    )}
+    {entry.metric && (
+      <p className="mt-2 font-mono text-sm text-green font-semibold tabular-nums">{entry.metric}</p>
+    )}
+  </>
+);
+
+const ENTRY_CLASS = "relative pb-10 pl-10 last:pb-0";
+
 export default function TrajectoryTimeline() {
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState("All");
@@ -76,42 +116,32 @@ export default function TrajectoryTimeline() {
         />
       </header>
 
-      <ol className="relative lg:col-span-7 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-bright-purple">
-        <AnimatePresence initial={false} mode="popLayout">
-          {entries.map((entry) => (
-            <motion.li
-              key={entry.id}
-              layout={!reduceMotion}
-              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -6, transition: { duration: 0.2, ease: EASE_OUT } }}
-              transition={{ duration: 0.35, ease: EASE_OUT }}
-              className="relative pb-10 pl-10 last:pb-0"
-            >
-              <span
-                className="absolute left-0 top-1 size-[11px] rounded-full border border-bright-purple bg-black shadow-[0_0_12px_rgba(154,112,245,0.7)]"
-                aria-hidden="true"
-              >
-                <span className="absolute inset-[3px] rounded-full bg-bright-purple" />
-              </span>
-              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#EAEAEA]/50 tabular-nums">
-                {entry.current && (
-                  <>
-                    <span className="size-1.5 rounded-full bg-green motion-safe:animate-pulse" aria-hidden="true" />
-                    <span className="sr-only">Ongoing: </span>
-                  </>
-                )}
-                {entry.stamp}
-              </p>
-              <h3 className="mt-2 font-sub-head text-xl font-semibold text-[#EAEAEA]">{entry.title}</h3>
-              <p className="mt-1 font-body text-base leading-relaxed text-[#EAEAEA]/65">{entry.org}</p>
-              {entry.metric && (
-                <p className="mt-2 font-mono text-sm text-green font-semibold tabular-nums">{entry.metric}</p>
-              )}
-            </motion.li>
+      <div className="grid lg:col-span-7 lg:min-h-[30rem]">
+        <ol className="invisible col-start-1 row-start-1" aria-hidden="true" inert>
+          {TRAJECTORY.map((entry) => (
+            <li key={entry.id} className={ENTRY_CLASS}>
+              <TrajectoryEntryBody entry={entry} />
+            </li>
           ))}
-        </AnimatePresence>
-      </ol>
+        </ol>
+        <ol className="relative col-start-1 row-start-1 self-start before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-bright-purple">
+          <AnimatePresence initial={false} mode="popLayout">
+            {entries.map((entry) => (
+              <motion.li
+                key={entry.id}
+                layout={!reduceMotion}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -6, transition: { duration: 0.2, ease: EASE_OUT } }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+                className={ENTRY_CLASS}
+              >
+                <TrajectoryEntryBody entry={entry} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ol>
+      </div>
     </section>
   );
 }

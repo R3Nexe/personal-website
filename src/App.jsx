@@ -14,6 +14,8 @@ import TargetCursor from "./components/TargetCursor";
 import GradualBlur from "./components/GradualBlur";
 import CosmicCanvas from "./components/CosmicCanvas";
 import Footer from "./components/Footer";
+import RulerScrollbar from "./components/RulerScrollbar";
+import BlackHoleTransition from "./components/BlackHoleTransition";
 import ToastViewport from "./components/ToastViewport";
 import SiteReadyContext from "./context/SiteReadyContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -56,8 +58,17 @@ const AppShell = ({ isLoading, setIsLoading }) => {
   const isHomeRoute = pathname === "/";
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("admin-native-scroll", isAdminRoute);
+    document.body.classList.toggle("admin-native-scroll", isAdminRoute);
+    return () => {
+      document.documentElement.classList.remove("admin-native-scroll");
+      document.body.classList.remove("admin-native-scroll");
+    };
+  }, [isAdminRoute]);
 
   return (
     <>
@@ -65,7 +76,9 @@ const AppShell = ({ isLoading, setIsLoading }) => {
         {isLoading && <Loader key="loader" setLoading={setIsLoading} />}
       </AnimatePresence>
 
+      {!isAdminRoute && <BlackHoleTransition />}
       {!isAdminRoute && <HudChrome />}
+      {!isAdminRoute && <RulerScrollbar />}
       {!isAdminRoute && (
         <TargetCursor
           targetSelector=".cursor-target"

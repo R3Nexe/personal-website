@@ -261,3 +261,27 @@ create policy "Authenticated delete gallery and assets objects"
   on storage.objects for delete
   to authenticated
   using (bucket_id in ('gallery', 'assets'));
+
+-- ============================================================================
+-- Optional seed: Vibe-Code Hardening Skills
+-- ============================================================================
+-- The /tools page already features this utility as a built-in entry and hides
+-- any matching row below (matched by repo_link or title), so seeding it is only
+-- needed if you want to edit it from the /admin CRM. Uncomment and run once;
+-- the where-not-exists guard keeps it idempotent.
+--
+-- insert into public.tools (title, description, categories, url, repo_link, status, featured, sort_order)
+-- select
+--   'Vibe-Code Hardening Skills',
+--   'Open-source agent skills that catch vulnerabilities, compliance gaps, performance bottlenecks and architectural traps in vibe-coded apps before they ship.',
+--   array['AI / Agent Skills', 'Security', 'Open Source'],
+--   null,
+--   'https://github.com/R3Nexe/vibe-code-checklist',
+--   'Live',
+--   true,
+--   0
+-- where not exists (
+--   select 1 from public.tools
+--   where repo_link = 'https://github.com/R3Nexe/vibe-code-checklist'
+--      or lower(title) = lower('Vibe-Code Hardening Skills')
+-- );

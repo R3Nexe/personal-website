@@ -42,7 +42,7 @@ const HeroBlueprintOverlay = () => (
     </div>
 
     {/* Measurement tick, lower-right margin */}
-    <div className="absolute right-[120px] bottom-[100px] flex items-center gap-2">
+    <div className="absolute right-[140px] bottom-[100px] flex items-center gap-2">
       <span className="font-mono text-[10px] text-bright-purple/20">MEAS_0412.PX</span>
       <div className="w-12 h-[1px] bg-bright-purple/15" />
     </div>
@@ -50,16 +50,6 @@ const HeroBlueprintOverlay = () => (
     {/* Lower-viewport corner accent — fixed like the rest of HudChrome, so it
         frames the initial hero view rather than tracking scroll position */}
     <div className="absolute left-1/2 -translate-x-1/2 top-[95dvh] w-12 h-12 border-l border-t border-bright-purple/20 opacity-40" />
-
-    {/* Side coordinate labels */}
-    <div className="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-20">
-      <div className="font-mono text-[10px] text-bright-purple/20 rotate-90 origin-right">
-        SECT_REF_H0
-      </div>
-      <div className="font-mono text-[10px] text-bright-purple/20 rotate-90 origin-right">
-        SECT_REF_A1
-      </div>
-    </div>
   </div>
 );
 

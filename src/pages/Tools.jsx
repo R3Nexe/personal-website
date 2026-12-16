@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 
@@ -9,6 +9,7 @@ import { fetchTools } from "../lib/dataService";
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 const DIRECT_URL = /^(https?:\/\/|\/)/;
+const COPIED_RESET_MS = 1800;
 const IMAGE_PATH = /\.(png|jpe?g|webp|svg|gif|avif)$/i;
 
 const logToolsError = (context, error, additionalInfo = {}) => {
@@ -21,6 +22,31 @@ const logToolsError = (context, error, additionalInfo = {}) => {
     ...additionalInfo,
   });
 };
+
+const FEATURED_TOOL = {
+  id: "builtin-vibe-code-hardening-skills",
+  title: "Vibe-Code Hardening Skills",
+  desc: "Open-source agent skills that catch vulnerabilities, compliance gaps, performance bottlenecks and architectural traps in vibe-coded apps before they ship.",
+  status: "Live",
+  categories: ["AI / Agent Skills", "Security", "Open Source"],
+  tags: ["vibe-code-security", "vibe-code-compliance", "vibe-code-perf", "vibe-code-principles"],
+  install: "npx skills add R3Nexe/vibe-code-checklist",
+  repo_link: "https://github.com/R3Nexe/vibe-code-checklist",
+  repoLabel: "View Repo",
+};
+
+const canonicalRepo = (link) =>
+  String(link ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\/+$/, "")
+    .replace(/\.git$/, "");
+
+const canonicalTitle = (title) => String(title ?? "").trim().toLowerCase();
+
+const isFeaturedDuplicate = (tool) =>
+  (Boolean(tool.repo_link) && canonicalRepo(tool.repo_link) === canonicalRepo(FEATURED_TOOL.repo_link)) ||
+  canonicalTitle(tool.title) === canonicalTitle(FEATURED_TOOL.title);
 
 const SUPERSCRIPT = {
   "-": "⁻",
@@ -211,7 +237,7 @@ function PillGroup({ label, options, value, onChange, size = "sm" }) {
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
-            className={`cursor-target rounded-full border font-mono uppercase tracking-[0.06em] transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.97] ${sizing} ${
+            className={`cursor-target rounded-full border font-mono font-medium tabular-nums uppercase tracking-[0.06em] transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.97] ${sizing} ${
               isActive
                 ? "border-bright-purple bg-bright-purple text-white"
                 : "border-white/15 text-white/70 hover:border-white/40 hover:text-white"
@@ -230,7 +256,7 @@ function Field({ label, readout, children }) {
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{label}</span>
-        {readout && <span className="font-mono text-sm text-white">{readout}</span>}
+        {readout && <span className="font-mono text-sm tabular-nums text-white">{readout}</span>}
       </div>
       {children}
     </div>
@@ -239,13 +265,13 @@ function Field({ label, readout, children }) {
 
 function Stat({ label, value, unit, tone = "text-white", note }) {
   return (
-    <div className="flex flex-col gap-1 border-t border-white/10 pt-3">
+    <div className="flex min-h-[5.5rem] flex-col gap-1 border-t border-white/10 pt-3">
       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{label}</span>
-      <span className={`font-head text-xl leading-tight ${tone}`}>
+      <span className={`font-head text-xl leading-tight tabular-nums ${tone}`}>
         {value}
-        {unit && <span className="ml-1.5 font-mono text-xs text-white/55">{unit}</span>}
+        {unit && <span className="ml-1.5 font-mono text-xs tabular-nums text-white/55">{unit}</span>}
       </span>
-      {note && <span className="font-body text-xs text-white/50">{note}</span>}
+      {note && <span className="font-body text-xs tabular-nums text-white/50">{note}</span>}
     </div>
   );
 }
@@ -280,7 +306,7 @@ function VramEstimator() {
   const estimate = estimateVram({ paramsB, precision, contextTokens, batch });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid flex-1 gap-8 lg:grid-cols-2">
       <LabPanel>
         <div className="flex flex-col gap-6">
           <Field label="Parameters" readout={`${paramsB}B`}>
@@ -441,7 +467,7 @@ function SchwarzschildLab({ reduceMotion }) {
   const absorbsCmb = hole.hawkingTemperature < CMB_TEMPERATURE_K;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid flex-1 gap-8 lg:grid-cols-2">
       <LabPanel>
         <div className="flex flex-col gap-6">
           <Field label="Mass Preset">
@@ -463,7 +489,7 @@ function SchwarzschildLab({ reduceMotion }) {
               aria-label="Black hole mass, logarithmic, in solar masses"
               className="cursor-target w-full accent-bright-purple"
             />
-            <span className="font-mono text-[10px] text-white/45">
+            <span className="font-mono text-[10px] tabular-nums text-white/45">
               {formatScientific(hole.massKg)} kg · logarithmic scale
             </span>
           </Field>
@@ -513,6 +539,7 @@ function ComputeLab({ reduceMotion }) {
       <PillGroup label="Lab tool" options={LAB_TABS} value={activeTab} onChange={setActiveTab} size="lg" />
       <motion.div
         key={activeTab}
+        className="flex min-h-[34rem] lg:min-h-[38rem] flex-col"
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
         animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
         transition={{ duration: 0.25, ease: EASE_OUT }}
@@ -539,8 +566,47 @@ function ToolIcon({ icon }) {
   );
 }
 
+function CopyInstallButton({ command }) {
+  const [copied, setCopied] = useState(false);
+  const resetTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+    } catch (error) {
+      logToolsError("CLIPBOARD_WRITE_ERROR", error, {
+        severity: "LOW",
+        impact: "Install command was not copied",
+        solution: "Copy the command shown next to the button manually",
+      });
+      return;
+    }
+    setCopied(true);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={`Copy install command: ${command}`}
+      className="btn-bracket btn-bracket--primary cursor-target"
+    >
+      <span className="btn-bracket-corner" />
+      <span className="inline-grid" aria-live="polite">
+        <span className={`col-start-1 row-start-1 ${copied ? "invisible" : ""}`}>Copy Install</span>
+        <span className={`col-start-1 row-start-1 ${copied ? "" : "invisible"}`}>Copied!</span>
+      </span>
+    </button>
+  );
+}
+
 function ToolEntry({ tool, position, reduceMotion }) {
   const categories = Array.isArray(tool.categories) ? tool.categories : [];
+  const tags = Array.isArray(tool.tags) ? tool.tags : [];
   return (
     <motion.li
       className="flex flex-col gap-4 border-t border-white/10 py-6"
@@ -568,8 +634,26 @@ function ToolEntry({ tool, position, reduceMotion }) {
         </div>
       </div>
       <p className="font-body text-sm leading-relaxed text-white/70">{tool.desc}</p>
-      {(tool.url || tool.repo_link) && (
+      {tags.length > 0 && (
+        <ul aria-label="Included skills" className="flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <li
+              key={tag}
+              className="border border-white/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
+      {tool.install && (
+        <code className="block overflow-x-auto whitespace-nowrap border border-white/10 bg-black/60 px-3 py-2 font-mono text-xs text-white/80">
+          {tool.install}
+        </code>
+      )}
+      {(tool.url || tool.repo_link || tool.install) && (
         <div className="flex flex-wrap gap-3">
+          {tool.install && <CopyInstallButton command={tool.install} />}
           {tool.url && (
             <a
               href={tool.url}
@@ -589,7 +673,7 @@ function ToolEntry({ tool, position, reduceMotion }) {
               className="btn-bracket btn-bracket--ghost cursor-target"
             >
               <span className="btn-bracket-corner" />
-              Source
+              {tool.repoLabel ?? "Source"}
             </a>
           )}
         </div>
@@ -607,6 +691,34 @@ function DirectoryNotice({ title, children, action }) {
       <p className="max-w-md font-body text-sm text-white/65">{children}</p>
       {action}
     </div>
+  );
+}
+
+function CrmPrompt() {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-white/10 py-5">
+      <p className="font-body text-sm text-white/65">
+        No custom tools published yet — deploy utilities from the CRM
+      </p>
+      <Link to="/admin" className="btn-bracket btn-bracket--ghost cursor-target">
+        <span className="btn-bracket-corner" />
+        Open CRM
+      </Link>
+    </div>
+  );
+}
+
+function DirectorySkeleton() {
+  return (
+    <ul role="status" aria-label="Loading tools" className="grid gap-x-12 md:grid-cols-2">
+      {Array.from({ length: 2 }, (_, i) => (
+        <li key={i} className="flex flex-col gap-3 border-t border-white/10 py-6">
+          <span className="h-4 w-1/2 bg-white/10 motion-safe:animate-pulse" />
+          <span className="h-3 w-5/6 bg-white/5 motion-safe:animate-pulse" />
+          <span className="h-3 w-2/3 bg-white/5 motion-safe:animate-pulse" />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -641,75 +753,47 @@ function ToolsDirectory({ reduceMotion }) {
 
   const { items, tableMissing } = directory;
 
+  const tools = useMemo(() => {
+    if (loadState !== "ready") return [FEATURED_TOOL];
+    const remoteFeatured = items.find(isFeaturedDuplicate);
+    const featuredEntry = remoteFeatured
+      ? {
+          ...FEATURED_TOOL,
+          ...remoteFeatured,
+          categories:
+            Array.isArray(remoteFeatured.categories) && remoteFeatured.categories.length > 0
+              ? remoteFeatured.categories
+              : FEATURED_TOOL.categories,
+          tags:
+            Array.isArray(remoteFeatured.tags) && remoteFeatured.tags.length > 0
+              ? remoteFeatured.tags
+              : FEATURED_TOOL.tags,
+        }
+      : FEATURED_TOOL;
+    return [featuredEntry, ...items.filter((tool) => !isFeaturedDuplicate(tool))];
+  }, [items, loadState]);
+
   const categories = useMemo(
-    () => ["All", ...new Set(items.flatMap((tool) => (Array.isArray(tool.categories) ? tool.categories : [])))],
-    [items],
+    () => ["All", ...new Set(tools.flatMap((tool) => (Array.isArray(tool.categories) ? tool.categories : [])))],
+    [tools],
   );
 
   const counts = useMemo(() => {
-    const tally = { All: items.length };
-    items.forEach((tool) =>
+    const tally = { All: tools.length };
+    tools.forEach((tool) =>
       (Array.isArray(tool.categories) ? tool.categories : []).forEach((category) => {
         tally[category] = (tally[category] ?? 0) + 1;
       }),
     );
     return tally;
-  }, [items]);
+  }, [tools]);
 
   const visibleTools =
     activeCategory === "All"
-      ? items
-      : items.filter((tool) => Array.isArray(tool.categories) && tool.categories.includes(activeCategory));
+      ? tools
+      : tools.filter((tool) => Array.isArray(tool.categories) && tool.categories.includes(activeCategory));
 
-  if (loadState === "loading") {
-    return (
-      <ul role="status" aria-label="Loading tools" className="grid gap-x-12 md:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
-          <li key={i} className="flex flex-col gap-3 border-t border-white/10 py-6">
-            <span className="h-4 w-1/2 bg-white/10 motion-safe:animate-pulse" />
-            <span className="h-3 w-5/6 bg-white/5 motion-safe:animate-pulse" />
-            <span className="h-3 w-2/3 bg-white/5 motion-safe:animate-pulse" />
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (loadState === "error") {
-    return (
-      <DirectoryNotice
-        title="Tools Directory Offline"
-        action={
-          <button
-            type="button"
-            onClick={loadTools}
-            className="btn-bracket btn-bracket--primary cursor-target"
-          >
-            <span className="btn-bracket-corner" />
-            Retry
-          </button>
-        }
-      >
-        {errorMessage || "Tools could not be loaded."}
-      </DirectoryNotice>
-    );
-  }
-
-  if (tableMissing || items.length === 0) {
-    return (
-      <DirectoryNotice
-        title="Directory Empty"
-        action={
-          <Link to="/admin" className="btn-bracket btn-bracket--primary cursor-target">
-            <span className="btn-bracket-corner" />
-            Open CRM
-          </Link>
-        }
-      >
-        No custom tools published yet — deploy utilities from the CRM
-      </DirectoryNotice>
-    );
-  }
+  const hasCustomTools = !tableMissing && items.length > 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -730,6 +814,25 @@ function ToolsDirectory({ reduceMotion }) {
           />
         ))}
       </ul>
+      {loadState === "loading" && <DirectorySkeleton />}
+      {loadState === "error" && (
+        <DirectoryNotice
+          title="Tools Directory Offline"
+          action={
+            <button
+              type="button"
+              onClick={loadTools}
+              className="btn-bracket btn-bracket--primary cursor-target"
+            >
+              <span className="btn-bracket-corner" />
+              Retry
+            </button>
+          }
+        >
+          {errorMessage || "Tools could not be loaded."}
+        </DirectoryNotice>
+      )}
+      {loadState === "ready" && !hasCustomTools && <CrmPrompt />}
     </div>
   );
 }

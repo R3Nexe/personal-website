@@ -93,12 +93,12 @@ export default function Gallery() {
   };
 
   return (
-    <section className="z-10 mx-auto flex min-h-screen flex-col items-center justify-start p-3">
+    <section className="z-10 mx-auto flex min-h-screen flex-col items-center justify-start p-3 tabular-nums">
       <div className="z-10 w-full p-4 sm:p-6">
         <PageHeader
           eyebrow="Visual Archive // Optics & 3D"
           title="My Gallery"
-          meta={`${galleryItems.length} ARCHIVED FRAMES`}
+          meta={status === "loading" ? "SCANNING ARCHIVE" : `${galleryItems.length} ARCHIVED FRAMES`}
         />
 
         {status === "ready" && categories.length > 1 && (

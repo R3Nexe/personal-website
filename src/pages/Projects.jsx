@@ -48,14 +48,31 @@ const entrance = (reduceMotion, delay = 0) => ({
   transition: { duration: 0.3, delay, ease: EASE_OUT },
 });
 
-function Panel({ title, children, action }) {
+function Panel({ title, children, action, className = "" }) {
   return (
-    <div className="group relative flex flex-col items-center gap-4 border border-white/10 bg-black/60 px-6 py-14 text-center">
+    <div
+      className={`group relative flex flex-col items-center gap-4 border border-white/10 bg-black/60 px-6 py-14 text-center ${className}`}
+    >
       <span className="card-target card-target--tl" />
       <span className="card-target card-target--br" />
       <h2 className="font-head text-lg text-white">{title}</h2>
       <p className="max-w-md font-body text-sm text-white/65">{children}</p>
       {action}
+    </div>
+  );
+}
+
+const FILTER_SKELETON_PILLS = ["w-12", "w-16", "w-28", "w-24", "w-28"];
+
+function FilterSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex w-full flex-col items-center gap-3">
+      <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-2">
+        {FILTER_SKELETON_PILLS.map((width, index) => (
+          <span key={index} className={`h-8 rounded-full bg-white/10 motion-safe:animate-pulse ${width}`} />
+        ))}
+      </div>
+      <div className="h-[38px] w-full max-w-md rounded-full border border-white/15 bg-black/65 motion-safe:animate-pulse" />
     </div>
   );
 }
@@ -107,7 +124,7 @@ function MissionRow({ project, position, isActive, reduceMotion, onActivate, onO
         aria-label={`Open dossier for ${project.title}`}
         className="cursor-target flex min-w-0 flex-1 items-start gap-4 py-5 pl-4 pr-2 text-left"
       >
-        <span className="w-6 shrink-0 pt-1 font-mono text-xs text-bright-purple/80">
+        <span className="w-6 shrink-0 pt-1 font-mono text-xs tabular-nums text-bright-purple/80">
           {formatIndex(position)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-2">
@@ -168,7 +185,7 @@ function MissionPreview({ project, position, reduceMotion, onOpen }) {
   return (
     <aside
       aria-label="Mission preview"
-      className="group relative hidden self-start border border-white/10 bg-black/60 p-5 lg:col-span-5 lg:block sticky top-28"
+      className="group sticky top-28 hidden min-h-[34rem] flex-col justify-between self-start border border-white/10 bg-black/60 p-5 lg:col-span-5 lg:flex"
     >
       <span className="card-target card-target--tl" />
       <span className="card-target card-target--br" />
@@ -179,7 +196,7 @@ function MissionPreview({ project, position, reduceMotion, onOpen }) {
         {project && (
           <motion.div
             key={projectKey(project)}
-            className="flex flex-col gap-4"
+            className="flex flex-1 flex-col gap-4"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
@@ -187,7 +204,7 @@ function MissionPreview({ project, position, reduceMotion, onOpen }) {
           >
             <ProjectVisual project={project} />
             <div className="flex items-baseline gap-3">
-              <span className="font-mono text-xs text-bright-purple/80">
+              <span className="font-mono text-xs tabular-nums text-bright-purple/80">
                 {formatIndex(position)}
               </span>
               <h3 className="font-head text-xl text-white">{project.title}</h3>
@@ -196,8 +213,13 @@ function MissionPreview({ project, position, reduceMotion, onOpen }) {
               {project.desc}
             </p>
             <MetricsList metrics={project.metrics} />
-            <StackChips items={stackOf(project)} />
-            <ProjectLinks project={project} onInspect={onOpen} inspectLabel="Inspect Dossier" />
+            <StackChips items={stackOf(project)} limit={6} />
+            <ProjectLinks
+              project={project}
+              onInspect={onOpen}
+              inspectLabel="Inspect Dossier"
+              className="mt-auto"
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -311,10 +333,7 @@ const Projects = () => {
     [projectsData, activeCategory, normalizedQuery],
   );
 
-  const spotlight =
-    activeCategory === "All" && !normalizedQuery
-      ? projectsData.find((project) => project.featured)
-      : undefined;
+  const spotlight = projectsData.find((project) => project.featured);
 
   const activePosition = Math.max(
     visibleProjects.findIndex((project) => projectKey(project) === activeKey),
@@ -322,8 +341,18 @@ const Projects = () => {
   );
   const activeProject = visibleProjects[activePosition];
 
-  const openPosition = visibleProjects.findIndex((project) => projectKey(project) === openKey);
-  const openProject = openPosition === -1 ? undefined : visibleProjects[openPosition];
+  const visibleOpenIndex = visibleProjects.findIndex((project) => projectKey(project) === openKey);
+  const fallbackOpenIndex =
+    visibleOpenIndex === -1
+      ? projectsData.findIndex((project) => projectKey(project) === openKey)
+      : -1;
+  const openPosition = visibleOpenIndex !== -1 ? visibleOpenIndex : fallbackOpenIndex;
+  const openProject =
+    visibleOpenIndex !== -1
+      ? visibleProjects[visibleOpenIndex]
+      : fallbackOpenIndex !== -1
+        ? projectsData[fallbackOpenIndex]
+        : undefined;
 
   const closeDossier = useCallback(() => setOpenKey(null), []);
 
@@ -362,7 +391,7 @@ const Projects = () => {
           <div className="lg:col-span-7">
             <LedgerSkeleton />
           </div>
-          <div className="hidden h-96 border border-white/10 bg-white/[0.02] motion-safe:animate-pulse lg:col-span-5 lg:block" />
+          <div className="hidden min-h-[34rem] border border-white/10 bg-white/[0.02] motion-safe:animate-pulse lg:col-span-5 lg:block" />
         </div>
       );
     }
@@ -385,15 +414,9 @@ const Projects = () => {
 
     return (
       <>
-        {spotlight && (
-          <FeaturedSpotlight
-            project={spotlight}
-            reduceMotion={reduceMotion}
-            onOpen={() => setOpenKey(projectKey(spotlight))}
-          />
-        )}
         {visibleProjects.length === 0 ? (
           <Panel
+            className="min-h-[26rem] justify-center"
             title="No Matching Missions"
             action={
               <button
@@ -410,10 +433,10 @@ const Projects = () => {
           </Panel>
         ) : (
           <div className="grid items-start gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <div className="min-h-[26rem] lg:col-span-7">
               <p
                 aria-live="polite"
-                className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45"
+                className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] tabular-nums text-white/45"
               >
                 Mission Ledger // {visibleProjects.length} of {projectsData.length}
               </p>
@@ -454,18 +477,29 @@ const Projects = () => {
             : `${projectsData.length} RECORDED MISSIONS`
         }
       />
+      {spotlight && (
+        <FeaturedSpotlight
+          project={spotlight}
+          reduceMotion={reduceMotion}
+          onOpen={() => setOpenKey(projectKey(spotlight))}
+        />
+      )}
       {showControls && (
-        <div className="mb-10 flex justify-center">
-          <CategoryFilter
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelect={setActiveCategory}
-            counts={loadState === "ready" ? counts : undefined}
-            layoutId="projects-category-pill"
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Filter missions by title, stack, or domain..."
-          />
+        <div className="mb-10 flex min-h-[104px] justify-center">
+          {loadState === "loading" ? (
+            <FilterSkeleton />
+          ) : (
+            <CategoryFilter
+              categories={categories}
+              activeCategory={activeCategory}
+              onSelect={setActiveCategory}
+              counts={counts}
+              layoutId="projects-category-pill"
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchPlaceholder="Filter missions by title, stack, or domain..."
+            />
+          )}
         </div>
       )}
       {renderBody()}

@@ -143,38 +143,45 @@ function PreviewBay({ item, imageUrl, hasImageFailed, onImageError, reduceMotion
   return (
     <aside
       aria-label="Equipment preview"
-      className="relative hidden border border-white/10 bg-[#0c0c10]/70 p-5 backdrop-blur-xl lg:sticky lg:top-28 lg:col-span-4 lg:block lg:self-start"
+      className="relative hidden min-h-[33rem] flex-col justify-between border border-white/10 bg-[#0c0c10]/70 p-5 backdrop-blur-xl lg:sticky lg:top-28 lg:col-span-4 lg:flex lg:self-start"
     >
       <span className="card-target card-target--tl" aria-hidden="true" />
       <span className="card-target card-target--br" aria-hidden="true" />
 
-      <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/50">
-        <span>Preview Bay // {primaryCategoryOf(item)}</span>
-        <span className="flex items-center gap-1.5 text-green">
-          <span className="size-1.5 rounded-full bg-green" aria-hidden="true" />
-          Live
-        </span>
+      <div>
+        <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#EAEAEA]/50">
+          <span>Preview Bay // {primaryCategoryOf(item)}</span>
+          <span className="flex items-center gap-1.5 text-green">
+            <span className="size-1.5 rounded-full bg-green" aria-hidden="true" />
+            Live
+          </span>
+        </div>
+
+        <PreviewViewport
+          item={item}
+          imageUrl={imageUrl}
+          hasImageFailed={hasImageFailed}
+          onImageError={onImageError}
+          reduceMotion={reduceMotion}
+        />
+
+        <div className="mt-5 flex flex-col gap-3" aria-live="polite">
+          <h2 className="font-sub-head text-xl font-semibold text-[#EAEAEA]">{item.title}</h2>
+          {item.specs && (
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bright-purple/90">{item.specs}</p>
+          )}
+          {item.desc && (
+            <p className="line-clamp-4 font-body text-sm leading-relaxed text-[#EAEAEA]/70">{item.desc}</p>
+          )}
+        </div>
       </div>
 
-      <PreviewViewport
-        item={item}
-        imageUrl={imageUrl}
-        hasImageFailed={hasImageFailed}
-        onImageError={onImageError}
-        reduceMotion={reduceMotion}
-      />
-
-      <div className="mt-5 flex flex-col gap-3" aria-live="polite">
-        <h2 className="font-sub-head text-xl font-semibold text-[#EAEAEA]">{item.title}</h2>
-        {item.specs && (
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-bright-purple/90">{item.specs}</p>
-        )}
-        {item.desc && <p className="font-body text-sm leading-relaxed text-[#EAEAEA]/70">{item.desc}</p>}
+      <div className="mt-4 flex flex-col gap-3">
         <div className="flex flex-wrap gap-1.5">
           <CategoryBadges item={item} />
         </div>
         {item.link && (
-          <div className="mt-1">
+          <div>
             <InspectLink link={item.link} />
           </div>
         )}
@@ -265,6 +272,21 @@ function SpecRow({ item, index, imageUrl, isActive, isExpanded, onActivate, onTo
         )}
       </AnimatePresence>
     </li>
+  );
+}
+
+const FILTER_SKELETON_PILLS = ["w-12", "w-24", "w-24", "w-20", "w-28"];
+
+function FilterSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex w-full flex-col items-center gap-3">
+      <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-2">
+        {FILTER_SKELETON_PILLS.map((width, index) => (
+          <span key={index} className={`h-8 rounded-full bg-white/10 motion-safe:animate-pulse ${width}`} />
+        ))}
+      </div>
+      <div className="h-[38px] w-full max-w-md rounded-full border border-white/15 bg-black/65 motion-safe:animate-pulse" />
+    </div>
   );
 }
 
@@ -385,21 +407,26 @@ export default function Uses() {
         <PageHeader
           eyebrow="Equipment Manifest // Daily Drive"
           title="My Uses"
-          meta={`${tools.length} INDEXED SYSTEMS`}
+          meta={status === "loading" ? "SCANNING MANIFEST" : `${tools.length} INDEXED SYSTEMS`}
         />
 
-        {status === "ready" && (
-          <CategoryFilter
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelect={setActiveCategory}
-            counts={counts}
-            layoutId="uses-category-pill"
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Search the manifest..."
-            className="mb-10"
-          />
+        {status !== "error" && (
+          <div className="mb-10 flex min-h-[104px] justify-center">
+            {status === "loading" ? (
+              <FilterSkeleton />
+            ) : (
+              <CategoryFilter
+                categories={categories}
+                activeCategory={activeCategory}
+                onSelect={setActiveCategory}
+                counts={counts}
+                layoutId="uses-category-pill"
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                searchPlaceholder="Search the manifest..."
+              />
+            )}
+          </div>
         )}
       </div>
 
@@ -424,6 +451,10 @@ export default function Uses() {
           <div className="lg:col-span-8">
             <LedgerSkeleton />
           </div>
+          <div
+            aria-hidden="true"
+            className="hidden min-h-[33rem] border border-white/10 bg-white/[0.02] motion-safe:animate-pulse lg:col-span-4 lg:block"
+          />
         </div>
       )}
 
@@ -439,10 +470,10 @@ export default function Uses() {
                 <div key={section.label ?? "flat"} className="mb-8 last:mb-0">
                   {section.label && (
                     <h2 className="flex items-baseline justify-between border-b border-white/20 px-3 pb-2 font-mono text-[11px] uppercase tracking-[0.16em]">
-                      <span className="text-bright-purple">
+                      <span className="tabular-nums text-bright-purple">
                         {pad(sectionIndex + 1)} // {section.label}
                       </span>
-                      <span className="text-[#EAEAEA]/45">{pad(section.rows.length)} units</span>
+                      <span className="tabular-nums text-[#EAEAEA]/45">{pad(section.rows.length)} units</span>
                     </h2>
                   )}
                   <ul>

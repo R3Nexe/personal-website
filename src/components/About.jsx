@@ -47,11 +47,15 @@ const FOCUS_VECTORS = [
     copy: "Applied machine learning, with a working focus on computer vision.",
   },
   {
-    index: "02 · INTERACTIVE SYSTEMS",
+    index: "02 · HEWN",
+    copy: "An offline-first workout tracker for solo lifters, built across Android, Wear OS and the web.",
+  },
+  {
+    index: "03 · INTERACTIVE SYSTEMS",
     copy: "React interfaces that respond to the cursor, the scroll and the reader's motion preferences.",
   },
   {
-    index: "03 · DEEP SPACE & 3D",
+    index: "04 · DEEP SPACE & 3D",
     copy: "Black holes and the visual language of deep space, translated into interactive software.",
   },
 ];
@@ -92,6 +96,7 @@ const SocialLink = ({ link, reduceMotion }) => {
 
 const Manifesto = ({ reduceMotion }) => (
   <motion.div
+    id="about-manifesto"
     className="grid grid-cols-1 gap-12 border-t border-white/10 pt-10 lg:grid-cols-12 lg:gap-16"
     {...revealProps(reduceMotion)}
   >
@@ -129,6 +134,10 @@ const Manifesto = ({ reduceMotion }) => (
         <p className="text-[#EAEAEA]/65">
           Most of my time goes into applied machine learning and computer vision, and into building
           space-inspired interactive software, this site included.
+        </p>
+        <p className="text-[#EAEAEA]/65">
+          Outside coursework I build HEWN, an offline-first workout tracker for solo lifters that runs on
+          Android, Wear OS and the web.
         </p>
       </div>
 
@@ -183,10 +192,10 @@ export const About = () => {
     <section id="about" className="relative w-full px-4 py-24 sm:px-6 md:py-32 lg:px-10">
       <div className="relative z-2 mx-auto flex w-full max-w-7xl flex-col gap-24 md:gap-32">
         <Manifesto reduceMotion={reduceMotion} />
-        <motion.div {...revealProps(reduceMotion)}>
+        <motion.div id="about-stack" {...revealProps(reduceMotion)}>
           <OrbitalStack items={techItems} isLoading={loading} error={error} />
         </motion.div>
-        <motion.div {...revealProps(reduceMotion)}>
+        <motion.div id="about-trajectory" {...revealProps(reduceMotion)}>
           <TrajectoryTimeline />
         </motion.div>
       </div>

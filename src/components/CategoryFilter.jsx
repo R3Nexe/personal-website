@@ -31,10 +31,10 @@ export default function CategoryFilter({
               type="button"
               onClick={() => onSelect(cat)}
               aria-pressed={isActive}
-              className={`cursor-target relative rounded-full px-3.5 py-1.5 font-sub-head text-xs sm:text-sm uppercase tracking-[0.06em] active:scale-[0.97] transition-[color,transform] duration-200 ease-out ${
+              className={`cursor-target relative rounded-full px-3.5 py-1.5 font-sub-head font-semibold text-xs sm:text-sm uppercase tracking-[0.06em] active:scale-[0.97] transition-[color,transform] duration-200 ease-out ${
                 isActive
-                  ? "text-white font-semibold"
-                  : "text-[#EAEAEA]/70 hover:text-[#EAEAEA] font-medium"
+                  ? "text-white"
+                  : "text-[#EAEAEA]/65 hover:text-[#EAEAEA]"
               }`}
             >
               {isActive && (
@@ -52,7 +52,7 @@ export default function CategoryFilter({
                 <span>{cat}</span>
                 {count !== null && (
                   <span
-                    className={`font-mono text-[10px] ${
+                    className={`font-mono text-[10px] tabular-nums ${
                       isActive ? "text-white/85" : "text-[#EAEAEA]/40"
                     }`}
                   >

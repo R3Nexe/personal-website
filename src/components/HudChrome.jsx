@@ -12,6 +12,8 @@ export const HudChrome = () => {
     <div className="hud-chrome" aria-hidden="true">
       <div className="hud-grid" />
       <div className="hud-grain" />
+      <div className="hud-scanlines" />
+      <div className="hud-vignette" />
       {corners.map((corner, i) => (
         <motion.div
           key={corner.key}

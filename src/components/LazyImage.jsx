@@ -18,7 +18,7 @@ export const LazyImage = ({ src, alt, className = "", imgClassName = "" }) => {
   return (
     <div
       className={`relative w-full overflow-hidden bg-white/5 ${
-        isLoaded ? "" : "min-h-[200px] md:min-h-[300px]"
+        isLoaded ? "" : "aspect-[4/3]"
       } ${className}`}
     >
       {status === "loading" && (

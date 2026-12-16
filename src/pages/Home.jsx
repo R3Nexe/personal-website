@@ -119,7 +119,7 @@ const Home = () => {
       <motion.section
         id="hero"
         ref={heroRef}
-        className="flex flex-col justify-center items-center min-h-dvh w-full px-5 text-center"
+        className="flex flex-col justify-center items-center min-h-svh w-full px-5 text-center"
         variants={heroReveal}
         initial={reduceMotion ? false : "hidden"}
         animate="show"
@@ -156,7 +156,7 @@ const Home = () => {
 
           <motion.div
             variants={heroItem}
-            className="py-1 md:py-2 px-4 min-h-[6rem] sm:min-h-[6.5rem] md:min-h-[5.5rem] flex items-center justify-center"
+            className="py-1 md:py-2 px-4 min-h-[7rem] sm:min-h-[6.5rem] md:min-h-[5.5rem] flex items-center justify-center"
           >
             <TextType
               text={HERO_TAGLINES}

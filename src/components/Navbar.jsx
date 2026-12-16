@@ -12,8 +12,9 @@ const NAV_LINKS = [
 ];
 
 export const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const { pathname } = useLocation();
+  const [openPath, setOpenPath] = useState(null);
+  const isOpen = openPath === pathname;
   const reduceMotion = useReducedMotion();
   const panelRef = useRef(null);
   const menuButtonRef = useRef(null);
@@ -32,7 +33,7 @@ export const Navbar = () => {
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        setOpenPath(null);
         return;
       }
       if (e.key !== "Tab") return;
@@ -83,13 +84,18 @@ export const Navbar = () => {
             const isActive = pathname === link.path;
             return (
               <li key={link.name} className="uppercase font-sub-head">
-                <Link
-                  to={link.path}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`text-sm tracking-[0.06em] ${linkClasses(link.path)}`}
-                >
-                  {link.name}
-                  {isActive && (
+                  <Link
+                    to={link.path}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`text-sm tracking-[0.06em] ${linkClasses(link.path)}`}
+                  >
+                    <span
+                      data-label={link.name}
+                      className="inline-grid place-items-center after:content-[attr(data-label)] after:col-start-1 after:row-start-1 after:font-bold after:invisible after:pointer-events-none"
+                    >
+                      <span className="col-start-1 row-start-1">{link.name}</span>
+                    </span>
+                    {isActive && (
                     <motion.span
                       layoutId={reduceMotion ? undefined : "nav-active-dot"}
                       transition={
@@ -117,7 +123,7 @@ export const Navbar = () => {
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
           className="cursor-target p-2 backdrop-blur-3xl rounded-full active:scale-[0.97] transition-transform duration-150 ease-out"
-          onClick={() => setIsOpen(true)}
+          onClick={() => setOpenPath(pathname)}
         >
           <Menu className="size-9" />
         </button>
@@ -139,7 +145,7 @@ export const Navbar = () => {
               type="button"
               aria-label="Close menu"
               className="cursor-target p-2 active:scale-[0.97] transition-transform duration-150 ease-out"
-              onClick={() => setIsOpen(false)}
+              onClick={() => setOpenPath(null)}
             >
               <X className="size-10" />
             </button>
@@ -155,7 +161,7 @@ export const Navbar = () => {
                     to={link.path}
                     aria-current={pathname === link.path ? "page" : undefined}
                     className={linkClasses(link.path)}
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => setOpenPath(null)}
                   >
                     {link.name}
                   </Link>

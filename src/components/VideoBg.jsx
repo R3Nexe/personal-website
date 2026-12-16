@@ -29,17 +29,15 @@ export const VideoBackground = () => {
   const ready = useSiteReady();
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  // Scroll parallax must NEVER scale below 1: the accretion-disk backdrop has to
-  // stay full-bleed at every scroll position, or the void bleeds in around a
-  // shrinking video (reads as the background "cutting off" on scroll, worst on
-  // mobile). So the disk gently zooms IN as you descend — pulled toward the
-  // singularity — always covering. Reduced motion holds it perfectly still.
+  // On scroll down, the black hole gently recedes (slightly smaller) and dims
+  // behind a deeper scrim so the About dossier remains effortlessly legible.
   const scaleValue = useTransform(
     scrollYProgress,
-    [0, 1],
-    prefersReducedMotion ? [1, 1] : [1, 1.12]
+    [0, 0.32, 1],
+    prefersReducedMotion ? [1, 1, 1] : [1, 0.84, 0.76]
   );
-  const opacityValue = useTransform(scrollYProgress, [0, 1], [1, 1]);
+  const opacityValue = useTransform(scrollYProgress, [0, 0.32, 1], [1, 0.34, 0.22]);
+  const scrimOpacity = useTransform(scrollYProgress, [0, 0.32, 1], [0.22, 0.56, 0.68]);
 
   // Cockpit turbulence: a jittery buffeting of the whole backdrop, as if the
   // craft is rattling under gravitational stress near the accretion disk. The
@@ -164,7 +162,7 @@ export const VideoBackground = () => {
   };
 
   return (
-    <div className="fixed h-lvh w-full top-0 left-0 z-[0] ">
+    <div className="fixed h-lvh w-full top-0 left-0 z-[0] bg-black">
       {/* Oversized so the cockpit turbulence (x / y / rotate) can drift without
           ever revealing the black void behind the backdrop. */}
       <motion.div
@@ -189,6 +187,11 @@ export const VideoBackground = () => {
             style={{
               scale: scaleValue,
               opacity: opacityValue,
+              filter: "blur(0.45px) contrast(1.08) saturate(1.06)",
+              maskImage:
+                "radial-gradient(ellipse 74% 74% at 50% 50%, black 52%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 74% 74% at 50% 50%, black 52%, transparent 100%)",
             }}
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: ready ? 1 : 0.96, opacity: ready ? 1 : 0 }}
@@ -208,7 +211,10 @@ export const VideoBackground = () => {
           </motion.video>
         )}
       </motion.div>
-      <div className="absolute top-0 left-0 h-full w-full bg-black/25"></div>
+      <motion.div
+        className="pointer-events-none absolute top-0 left-0 h-full w-full bg-black"
+        style={{ opacity: scrimOpacity }}
+      />
     </div>
   );
 };
